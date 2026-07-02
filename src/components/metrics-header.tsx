@@ -1,3 +1,4 @@
+import Link from 'next/link'
 import { fmtSigned, fmtHM } from '@/lib/calculo/format'
 
 export function MetricsHeader({
@@ -22,9 +23,9 @@ export function MetricsHeader({
   return (
     <header className="rounded-b-3xl bg-header px-4 pb-6 pt-4">
       <div className="flex items-center justify-between">
-        <a href={prevHref} className="px-3 py-1 text-2xl" aria-label="Anterior">‹</a>
+        <Link href={prevHref} className="px-3 py-1 text-2xl" aria-label="Anterior">‹</Link>
         <h1 className="text-2xl font-semibold">{title}</h1>
-        <a href={nextHref} className="px-3 py-1 text-2xl" aria-label="Próximo">›</a>
+        <Link href={nextHref} className="px-3 py-1 text-2xl" aria-label="Próximo">›</Link>
       </div>
       <div className="mt-4 grid grid-cols-3 text-center">
         <div>

@@ -3,6 +3,7 @@ import { BottomNav } from '@/components/bottom-nav'
 import { createClient } from '@/lib/supabase/server'
 
 export default async function AppLayout({ children }: { children: React.ReactNode }) {
+  // Guard defensivo além do middleware: protege as rotas mesmo se o matcher mudar.
   const supabase = await createClient()
   const {
     data: { user },
