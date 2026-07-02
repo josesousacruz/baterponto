@@ -82,4 +82,16 @@ describe('summarizeDay', () => {
     const s = summarizeDay({ punches: fullDay, isWorkDay: true, goalMinutes: 480, isToday: false })
     expect(s.progress).toBe(1)
   })
+
+  it('dia inconsistente zera trabalho e neutraliza progresso', () => {
+    const s = summarizeDay({
+      punches: [p('1', 483, 'entrada')],
+      isWorkDay: true,
+      goalMinutes: 480,
+      isToday: false,
+    })
+    expect(s.workedMinutes).toBe(0)
+    expect(s.remainingMinutes).toBe(480)
+    expect(s.progress).toBe(0)
+  })
 })

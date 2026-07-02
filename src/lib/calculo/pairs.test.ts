@@ -49,4 +49,15 @@ describe('pairPunches', () => {
     expect(r.broken).toBe(false)
     expect(r.pairs).toHaveLength(2)
   })
+
+  it('empate no mesmo minuto: entrada antes de saída na entrada do array pareia', () => {
+    const r = pairPunches([p('1', 500, 'entrada'), p('2', 500, 'saida')])
+    expect(r.broken).toBe(false)
+    expect(r.pairs).toEqual([{ start: p('1', 500, 'entrada'), end: p('2', 500, 'saida') }])
+  })
+
+  it('empate no mesmo minuto: saída antes de entrada na entrada do array quebra', () => {
+    const r = pairPunches([p('2', 500, 'saida'), p('1', 500, 'entrada')])
+    expect(r.broken).toBe(true)
+  })
 })

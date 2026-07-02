@@ -14,6 +14,12 @@ export interface Interval {
   minutes: number
 }
 
+/**
+ * Resumo calculado do dia.
+ * Quando `inconsistent` é true, `workedMinutes` e `saldoMinutes` são zerados e
+ * `remainingMinutes`/`progress` NÃO são significativos (refletem o dia zerado).
+ * Consumidores devem checar `inconsistent` antes de exibir esses campos.
+ */
 export interface DaySummary {
   workedMinutes: number
   intervals: Interval[]
