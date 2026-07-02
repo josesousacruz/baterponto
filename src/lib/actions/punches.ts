@@ -35,8 +35,9 @@ export async function punchNow(date: string): Promise<ActionResult> {
   if (countError) return { ok: false, error: countError.message }
   const direction = (count ?? 0) % 2 === 0 ? 'entrada' : 'saida'
   const { data: userRes } = await supabase.auth.getUser()
+  if (!userRes.user) return { ok: false, error: 'Sessão expirada — entre novamente' }
   const { error } = await supabase.from('punches').insert({
-    user_id: userRes.user!.id,
+    user_id: userRes.user.id,
     punched_at: new Date().toISOString(),
     direction,
     manual: false,
@@ -60,8 +61,9 @@ export async function addPunch(input: z.infer<typeof manualPunchSchema>): Promis
   if (minutes === null) return { ok: false, error: 'hora inválida' }
   const supabase = await createClient()
   const { data: userRes } = await supabase.auth.getUser()
+  if (!userRes.user) return { ok: false, error: 'Sessão expirada — entre novamente' }
   const { error } = await supabase.from('punches').insert({
-    user_id: userRes.user!.id,
+    user_id: userRes.user.id,
     punched_at: utcFromLocal(parsed.data.date, minutes, APP_TZ),
     direction: parsed.data.direction,
     note: parsed.data.note || null,

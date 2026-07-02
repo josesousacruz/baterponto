@@ -21,14 +21,17 @@ export async function updateSettings(input: z.infer<typeof schema>): Promise<Act
   if (!parsed.success) return { ok: false, error: parsed.error.issues[0].message }
   const supabase = await createClient()
   const { data: userRes } = await supabase.auth.getUser()
+  if (!userRes.user) return { ok: false, error: 'Sessão expirada — entre novamente' }
   const { error } = await supabase.from('settings').upsert({
-    user_id: userRes.user!.id,
+    user_id: userRes.user.id,
     ...parsed.data,
     entry_limit_time: parsed.data.entry_limit_time ? parsed.data.entry_limit_time + ':00' : null,
     updated_at: new Date().toISOString(),
   })
   if (error) return { ok: false, error: error.message }
   revalidatePath('/hoje')
+  revalidatePath('/calendario')
+  revalidatePath('/detalhado')
   revalidatePath('/mais')
   return { ok: true }
 }

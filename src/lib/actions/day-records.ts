@@ -17,6 +17,7 @@ export async function upsertDayRecord(input: z.infer<typeof schema>): Promise<Ac
   if (!parsed.success) return { ok: false, error: parsed.error.issues[0].message }
   const supabase = await createClient()
   const { data: userRes } = await supabase.auth.getUser()
+  if (!userRes.user) return { ok: false, error: 'Sessão expirada — entre novamente' }
   const patch: Record<string, unknown> = {}
   if (parsed.data.balanceTarget !== undefined) patch.balance_target = parsed.data.balanceTarget
   if (parsed.data.tags !== undefined) patch.tags = parsed.data.tags
@@ -24,7 +25,7 @@ export async function upsertDayRecord(input: z.infer<typeof schema>): Promise<Ac
   const { error } = await supabase
     .from('day_records')
     .upsert(
-      { user_id: userRes.user!.id, date: parsed.data.date, ...patch },
+      { user_id: userRes.user.id, date: parsed.data.date, ...patch },
       { onConflict: 'user_id,date' }
     )
   if (error) return { ok: false, error: error.message }
