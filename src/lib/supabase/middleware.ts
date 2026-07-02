@@ -28,7 +28,8 @@ export async function updateSession(request: NextRequest) {
 
   const path = request.nextUrl.pathname
   const isLogin = path.startsWith('/login')
-  if (!user && !isLogin) {
+  const isPublic = path.startsWith('/login') || path.startsWith('/auth')
+  if (!user && !isPublic) {
     const url = request.nextUrl.clone()
     url.pathname = '/login'
     return NextResponse.redirect(url)
