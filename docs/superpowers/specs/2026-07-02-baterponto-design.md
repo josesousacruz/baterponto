@@ -61,6 +61,7 @@ Todas as tabelas têm `user_id → auth.users` e RLS "o usuário só acessa as p
 - **Banco de horas** = acumulado geral (todos os meses) dos saldos com `balance_target = banco`. Saldos com destino `hora_extra` somam num total separado e não entram no banco.
 - **Jornada em andamento** (entrada sem saída no dia atual): saldo parcial, "Faltam HH:MM" e % da meta calculados ao vivo no cliente.
 - **Dia inconsistente** (nº ímpar de batidas em dia passado): marcado na UI pedindo correção; excluído do banco de horas até corrigir.
+- **Turno noturno não suportado no MVP:** os pares entrada→saída são sempre dentro do mesmo dia; uma entrada sem saída até a meia-noite vira dia inconsistente no dia seguinte.
 
 ## Telas
 
@@ -87,6 +88,6 @@ Em dia de trabalho, antes da primeira entrada do dia, na tela /hoje:
 
 ## Testes
 
-- **Vitest** na lib de cálculo: pares e intervalos, dia ímpar, jornada em andamento, virada de dia, banco vs hora extra, saldo do mês/acumulado.
+- **Vitest** na lib de cálculo: pares e intervalos, dia ímpar, jornada em andamento, entrada sem saída na virada de dia (vira inconsistente), banco vs hora extra, saldo do mês/acumulado.
 - Validação das Server Actions (Zod) com testes de casos inválidos.
 - Smoke test manual do fluxo completo antes de cada entrega.
