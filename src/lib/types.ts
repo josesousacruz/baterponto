@@ -1,0 +1,29 @@
+export type BalanceTarget = 'banco' | 'hora_extra'
+export type Direction = 'entrada' | 'saida'
+
+export interface Settings {
+  user_id: string
+  daily_goal_minutes: number
+  work_days: number[] // 0=dom ... 6=sáb
+  entry_limit_time: string | null // 'HH:MM:SS'
+  warn_before_minutes: number
+  default_balance_target: BalanceTarget
+}
+
+export interface PunchRow {
+  id: string
+  user_id: string
+  punched_at: string // ISO timestamptz
+  direction: Direction
+  note: string | null
+  manual: boolean
+}
+
+export interface DayRecordRow {
+  id: string
+  user_id: string
+  date: string // 'YYYY-MM-DD'
+  balance_target: BalanceTarget
+  tags: string[]
+  description: string | null
+}
