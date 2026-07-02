@@ -10,13 +10,15 @@ export function PunchFab({ date, isToday }: { date: string; isToday: boolean }) 
 
   return (
     <>
-      <button
-        onClick={() => setOpen(true)}
-        aria-label="Adicionar batida"
-        className="fixed bottom-24 right-1/2 z-20 h-16 w-16 translate-x-[195px] rounded-2xl bg-gold text-4xl font-bold text-black shadow-lg max-[430px]:right-4 max-[430px]:translate-x-0"
-      >
-        +
-      </button>
+      <div className="pointer-events-none fixed bottom-20 left-1/2 z-20 w-full max-w-[430px] -translate-x-1/2">
+        <button
+          onClick={() => setOpen(true)}
+          aria-label="Adicionar batida"
+          className="pointer-events-auto absolute bottom-4 right-4 h-16 w-16 rounded-2xl bg-gold text-4xl font-bold text-black shadow-lg"
+        >
+          +
+        </button>
+      </div>
       {open && (
         <div className="fixed inset-0 z-30 flex items-end justify-center bg-black/60" onClick={() => setOpen(false)}>
           <div

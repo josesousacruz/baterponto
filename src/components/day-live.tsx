@@ -22,6 +22,8 @@ export function DayLive({
   limitMinutes: number | null
   warnBeforeMinutes: number
 }) {
+  // new Date() no estado inicial: pequena divergência SSR/cliente é aceitável aqui —
+  // só afeta texto derivado e se autocorrige no primeiro tick de 30s.
   const [now, setNow] = useState(() => new Date())
   useEffect(() => {
     const timer = setInterval(() => setNow(new Date()), 30_000)

@@ -42,7 +42,11 @@ export async function punchNow(date: string): Promise<ActionResult> {
     direction,
     manual: false,
   })
-  if (error) return { ok: false, error: error.message }
+  if (error)
+    return {
+      ok: false,
+      error: error.code === '23505' ? 'Batida duplicada no mesmo minuto — ignorada' : error.message,
+    }
   revalidate()
   return { ok: true }
 }
@@ -69,7 +73,11 @@ export async function addPunch(input: z.infer<typeof manualPunchSchema>): Promis
     note: parsed.data.note || null,
     manual: true,
   })
-  if (error) return { ok: false, error: error.message }
+  if (error)
+    return {
+      ok: false,
+      error: error.code === '23505' ? 'Batida duplicada no mesmo minuto — ignorada' : error.message,
+    }
   revalidate()
   return { ok: true }
 }
