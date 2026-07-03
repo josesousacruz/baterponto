@@ -2,7 +2,7 @@
 
 import { useState, useTransition } from 'react'
 import { updateSettings } from '@/lib/actions/settings'
-import { fmtHM } from '@/lib/calculo/format'
+import { fmtHM, parseHM } from '@/lib/calculo/format'
 import type { Settings } from '@/lib/types'
 
 const WEEKDAYS = ['dom', 'seg', 'ter', 'qua', 'qui', 'sex', 'sáb']
@@ -17,11 +17,15 @@ export function SettingsForm({ settings }: { settings: Settings }) {
       className="flex flex-col gap-4"
       action={(formData) => {
         startTransition(async () => {
-          const goal = String(formData.get('goal') ?? '')
-          const [goalH, goalM] = goal.split(':').map(Number)
+          setMessage(null)
+          const goalMinutes = parseHM(String(formData.get('goal') ?? ''))
+          if (goalMinutes === null) {
+            setMessage('Meta diária inválida')
+            return
+          }
           const limit = String(formData.get('limit') ?? '')
           const result = await updateSettings({
-            daily_goal_minutes: goalH * 60 + goalM,
+            daily_goal_minutes: goalMinutes,
             work_days: workDays,
             entry_limit_time: limit || null,
             warn_before_minutes: Number(formData.get('warn') ?? 30),
@@ -35,7 +39,7 @@ export function SettingsForm({ settings }: { settings: Settings }) {
 
       <label className="flex items-center justify-between rounded-xl bg-surface px-4 py-3">
         <span>Meta diária</span>
-        <input name="goal" type="time" defaultValue={fmtHM(settings.daily_goal_minutes)} className="rounded bg-surface-2 px-2 py-1" />
+        <input name="goal" type="time" required defaultValue={fmtHM(settings.daily_goal_minutes)} className="rounded bg-surface-2 px-2 py-1" />
       </label>
 
       <div className="rounded-xl bg-surface px-4 py-3">
@@ -45,6 +49,7 @@ export function SettingsForm({ settings }: { settings: Settings }) {
             <button
               key={label}
               type="button"
+              aria-pressed={workDays.includes(index)}
               onClick={() =>
                 setWorkDays((current) =>
                   current.includes(index) ? current.filter((d) => d !== index) : [...current, index].sort()
