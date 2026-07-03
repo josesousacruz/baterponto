@@ -58,7 +58,7 @@ Todas as tabelas têm `user_id → auth.users` e RLS "o usuário só acessa as p
 - Batidas do dia, ordenadas, formam pares entrada→saída. Tempo trabalhado = soma dos pares; intervalos = lacunas entre pares.
 - **Saldo do dia** = trabalhado − meta (somente em dia de trabalho). Dia de trabalho sem registro = saldo zero (não desconta a meta, igual ao app original).
 - **Saldo do mês** = soma dos saldos dos dias do mês.
-- **Banco de horas** = acumulado geral (todos os meses) dos saldos com `balance_target = banco`. Saldos com destino `hora_extra` somam num total separado e não entram no banco.
+- **Banco de horas** = acumulado geral (todos os meses) dos saldos com `balance_target = banco`. Saldos com destino `hora_extra` somam num total separado e não entram no banco — exceto dias com saldo negativo: o déficit desconta do banco mesmo com destino hora extra (hora extra só acumula positivos).
 - **Jornada em andamento** (entrada sem saída no dia atual): saldo parcial, "Faltam HH:MM" e % da meta calculados ao vivo no cliente.
 - **Dia inconsistente** (nº ímpar de batidas em dia passado): marcado na UI pedindo correção; excluído do banco de horas até corrigir.
 - **Turno noturno não suportado no MVP:** os pares entrada→saída são sempre dentro do mesmo dia; uma entrada sem saída até a meia-noite vira dia inconsistente no dia seguinte.

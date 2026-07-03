@@ -17,9 +17,10 @@ export function monthTotals(days: DayTotals[], month: string) {
 }
 
 export function bancoTotal(days: DayTotals[]): number {
-  return valid(days)
-    .filter((day) => day.balanceTarget === 'banco')
-    .reduce((sum, day) => sum + day.saldoMinutes, 0)
+  return valid(days).reduce((sum, day) => {
+    if (day.balanceTarget === 'banco') return sum + day.saldoMinutes
+    return sum + Math.min(0, day.saldoMinutes) // déficit desconta do banco mesmo com destino hora extra
+  }, 0)
 }
 
 export function horaExtraTotal(days: DayTotals[]): number {

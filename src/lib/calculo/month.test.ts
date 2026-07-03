@@ -39,4 +39,10 @@ describe('totais', () => {
   it('hora extra acumula separado', () => {
     expect(horaExtraTotal(days)).toBe(45)
   })
+
+  it('dia negativo com destino hora extra desconta do banco', () => {
+    const withDeficit = [...days, d('2026-07-06', -30, 'hora_extra')]
+    expect(bancoTotal(withDeficit)).toBe(17 + 26 + 32 + 31 - 30)
+    expect(horaExtraTotal(withDeficit)).toBe(45)
+  })
 })
