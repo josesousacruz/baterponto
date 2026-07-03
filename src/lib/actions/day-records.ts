@@ -32,5 +32,6 @@ export async function upsertDayRecord(input: z.infer<typeof schema>): Promise<Ac
   revalidatePath('/hoje')
   revalidatePath('/calendario')
   revalidatePath('/detalhado')
+  revalidatePath('/mais')
   return { ok: true }
 }

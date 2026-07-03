@@ -115,9 +115,13 @@ export default async function DetalhadoPage({
                 </div>
                 <div className="mt-2 flex justify-between text-sm font-semibold">
                   <span>Tempo trabalhado {fmtHM(day.summary.workedMinutes)}</span>
-                  <span className={negative ? 'text-negative' : 'text-positive'}>
-                    Saldo {fmtSigned(day.summary.saldoMinutes)}
-                  </span>
+                  {day.summary.inconsistent ? (
+                    <span className="text-negative">Saldo —</span>
+                  ) : (
+                    <span className={negative ? 'text-negative' : 'text-positive'}>
+                      Saldo {fmtSigned(day.summary.saldoMinutes)}
+                    </span>
+                  )}
                 </div>
                 {day.summary.inconsistent && (
                   <p className="mt-1 text-center text-xs text-negative">Dia inconsistente</p>
@@ -129,7 +133,7 @@ export default async function DetalhadoPage({
                   <p className="mt-1 text-center text-xs text-gold">{day.tags.map((t) => `#${t}`).join(' ')}</p>
                 )}
               </div>
-              <div className={`h-1.5 ${negative ? 'bg-negative' : 'bg-positive'}`} />
+              <div className={`h-1.5 ${day.summary.inconsistent || negative ? 'bg-negative' : 'bg-positive'}`} />
             </Link>
           )
         })}
