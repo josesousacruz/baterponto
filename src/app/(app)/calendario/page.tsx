@@ -26,6 +26,13 @@ export default async function CalendarioPage({
   const banco = bancoTotal(totals)
   const grid = monthGrid(month)
 
+  const weekDays = semana ? weekDates(ref) : []
+  const validWeek = totals.filter((day) => weekDays.includes(day.date) && !day.inconsistent)
+  const weekSum = {
+    workedMinutes: validWeek.reduce((sum, day) => sum + day.workedMinutes, 0),
+    saldoMinutes: validWeek.reduce((sum, day) => sum + day.saldoMinutes, 0),
+  }
+
   const prevHref = semana
     ? `/calendario?visao=semana&ref=${addDays(ref, -7)}`
     : `/calendario?mes=${shiftMonth(month, -1)}`
@@ -39,9 +46,9 @@ export default async function CalendarioPage({
         title={monthLabel(month)}
         prevHref={prevHref}
         nextHref={nextHref}
-        totalMinutes={monthSum.workedMinutes}
-        saldoLabel="Saldo do mês"
-        saldoMinutes={monthSum.saldoMinutes}
+        totalMinutes={semana ? weekSum.workedMinutes : monthSum.workedMinutes}
+        saldoLabel={semana ? 'Saldo da semana' : 'Saldo do mês'}
+        saldoMinutes={semana ? weekSum.saldoMinutes : monthSum.saldoMinutes}
         bancoMinutes={banco}
       />
       <div className="p-4">
@@ -59,7 +66,7 @@ export default async function CalendarioPage({
               {!semana ? '✓ ' : ''}Mês
             </Link>
             <Link
-              href={`/calendario?visao=semana&ref=${ref}`}
+              href={`/calendario?visao=semana&ref=${semana ? ref : month === monthOf(today) ? today : `${month}-01`}`}
               className={`rounded-xl border px-4 py-1 text-sm font-semibold ${
                 semana ? 'border-gold bg-accent text-gold' : 'border-surface-2'
               }`}
