@@ -25,7 +25,8 @@ export default async function DetalhadoPage({
   const visible = allDates
     .map((date) => days.get(date) ?? buildDay(date, [], undefined, settings, today, 0))
     .filter((day) => {
-      if (filtro === 'registro' && !day.summary.hasRecord) return false
+      const hasAnyRecord = day.summary.hasRecord || day.tags.length > 0 || !!day.description
+      if (filtro === 'registro' && !hasAnyRecord) return false
       if (filtro === 'trabalho' && !day.isWorkDay) return false
       if (tag && !day.tags.includes(tag)) return false
       return true
@@ -52,7 +53,7 @@ export default async function DetalhadoPage({
       </header>
       <div className="flex flex-col gap-4 p-4">
         <div className="text-center">
-          <Link href={`/calendario?mes=${month}`} className="text-sm text-white underline">
+          <Link href={`/calendario?mes=${month}`} className="text-sm text-gold underline">
             📅 Ver no calendário
           </Link>
         </div>
