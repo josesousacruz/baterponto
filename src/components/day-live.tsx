@@ -40,6 +40,8 @@ export function DayLive({
     : { kind: 'none' as const }
   const pct = Math.round(summary.progress * 10000) / 100
   const exit = isToday && summary.inProgress ? exitForecast({ punches, goalMinutes, nowMinutes }) : null
+  // Saída pode cair no dia seguinte (jornada longa/tardia): mostra HH:MM dentro de 24h + rótulo "amanhã".
+  const exitLabel = exit === null ? null : `${fmtHM(exit % 1440)}${exit >= 1440 ? ' (amanhã)' : ''}`
 
   return (
     <div className="flex flex-col gap-3">
@@ -69,7 +71,7 @@ export function DayLive({
         </div>
         {isToday && summary.inProgress && (
           <p className="mt-2 text-center text-sm font-semibold text-gold">
-            {exit !== null ? `🕔 Saída prevista ${fmtHM(exit)}` : '✓ Meta cumprida'}
+            {exitLabel !== null ? `🕔 Saída prevista ${exitLabel}` : '✓ Meta cumprida'}
           </p>
         )}
       </div>
