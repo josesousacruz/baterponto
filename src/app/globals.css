@@ -16,3 +16,49 @@ body {
   background-color: #0d0719;
   color: #fff;
 }
+
+/* Tema vibrante */
+.grad-header {
+  background: linear-gradient(135deg, #4c2a94 0%, #2e1a5e 100%);
+  box-shadow: 0 4px 16px rgba(76, 42, 148, 0.5);
+}
+.grad-card {
+  background: linear-gradient(180deg, #2a1850 0%, #241542 100%);
+  box-shadow: 0 3px 12px rgba(0, 0, 0, 0.5);
+}
+.glow-gold {
+  box-shadow: 0 0 14px rgba(245, 183, 15, 0.55);
+}
+.glow-positive {
+  text-shadow: 0 0 8px rgba(74, 222, 128, 0.6);
+}
+
+/* Animações de feedback */
+@keyframes punch-in {
+  0% { transform: scale(0.9); opacity: 0; }
+  60% { transform: scale(1.03); }
+  100% { transform: scale(1); opacity: 1; }
+}
+.animate-punch-in {
+  animation: punch-in 0.32s ease-out;
+}
+@keyframes pop {
+  0% { transform: scale(1); }
+  50% { transform: scale(0.88); }
+  100% { transform: scale(1); }
+}
+.animate-pop {
+  animation: pop 0.18s ease-out;
+}
+
+/* Transição de deslize entre dias */
+@keyframes slide-in-left {
+  from { transform: translateX(18px); opacity: 0.4; }
+  to { transform: translateX(0); opacity: 1; }
+}
+@keyframes slide-in-right {
+  from { transform: translateX(-18px); opacity: 0.4; }
+  to { transform: translateX(0); opacity: 1; }
+}
+.slide-left { animation: slide-in-left 0.2s ease-out; }
+.slide-right { animation: slide-in-right 0.2s ease-out; }
