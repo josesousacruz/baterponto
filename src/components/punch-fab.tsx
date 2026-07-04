@@ -4,8 +4,22 @@ import { useState, useTransition } from 'react'
 import { Plus } from 'lucide-react'
 import { addPunch, punchNow } from '@/lib/actions/punches'
 import { nextRole, roleActionLabel } from '@/lib/calculo/roles'
+import { parseHM } from '@/lib/calculo/format'
+import type { PunchView } from '@/lib/data'
 
-export function PunchFab({ date, isToday, punchCount }: { date: string; isToday: boolean; punchCount: number }) {
+export function PunchFab({
+  date,
+  isToday,
+  punchCount,
+  onOptimistic,
+  onToast,
+}: {
+  date: string
+  isToday: boolean
+  punchCount: number
+  onOptimistic: (punch: PunchView) => void
+  onToast: (message: string, variant?: 'success' | 'error') => void
+}) {
   const [open, setOpen] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [pending, startTransition] = useTransition()
@@ -35,9 +49,18 @@ export function PunchFab({ date, isToday, punchCount }: { date: string; isToday:
                 disabled={pending}
                 onClick={() =>
                   startTransition(async () => {
+                    const now = new Date()
+                    const minutes = now.getHours() * 60 + now.getMinutes()
+                    const direction = punchCount % 2 === 0 ? 'entrada' : 'saida'
+                    onOptimistic({ id: `tmp-${minutes}`, minutes, direction, note: null, manual: false })
                     const result = await punchNow(date)
-                    setError(result.ok ? null : (result.error ?? 'erro'))
-                    if (result.ok) setOpen(false)
+                    if (result.ok) {
+                      onToast(`${direction === 'entrada' ? 'Entrada' : 'Saída'} registrada às ${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`)
+                      setOpen(false)
+                    } else {
+                      onToast(result.error ?? 'Erro ao registrar', 'error')
+                      setError(result.error ?? 'erro')
+                    }
                   })
                 }
                 className="mb-4 w-full rounded-xl bg-gold py-3 font-bold text-black"
@@ -49,14 +72,23 @@ export function PunchFab({ date, isToday, punchCount }: { date: string; isToday:
               className="flex flex-col gap-3"
               action={(formData) => {
                 startTransition(async () => {
+                  const time = String(formData.get('time'))
+                  const direction = formData.get('direction') === 'saida' ? 'saida' : 'entrada'
+                  const mins = parseHM(time)
+                  if (mins !== null) onOptimistic({ id: `tmp-${mins}`, minutes: mins, direction, note: null, manual: true })
                   const result = await addPunch({
                     date,
-                    time: String(formData.get('time')),
-                    direction: formData.get('direction') === 'saida' ? 'saida' : 'entrada',
+                    time,
+                    direction,
                     note: String(formData.get('note') ?? '') || undefined,
                   })
-                  setError(result.ok ? null : (result.error ?? 'erro'))
-                  if (result.ok) setOpen(false)
+                  if (result.ok) {
+                    onToast(`Batida registrada às ${time}`)
+                    setOpen(false)
+                  } else {
+                    onToast(result.error ?? 'Erro ao registrar', 'error')
+                    setError(result.error ?? 'erro')
+                  }
                 })
               }}
             >

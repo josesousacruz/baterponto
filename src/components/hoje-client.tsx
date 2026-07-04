@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useOptimistic, useRef, useState } from 'react'
 import { MetricsHeader } from '@/components/metrics-header'
 import { BalanceTargetSelector } from '@/components/balance-target'
 import { DayLive } from '@/components/day-live'
@@ -8,13 +8,14 @@ import { DayMeta } from '@/components/day-meta'
 import { GoalBar } from '@/components/goal-bar'
 import { PunchFab } from '@/components/punch-fab'
 import { PunchList } from '@/components/punch-list'
+import { useToast } from '@/components/toast'
 import { WeekStrip } from '@/components/week-strip'
 import { bancoProgress, bancoHoje } from '@/lib/calculo/goal'
 import { bancoTotal, type DayTotals } from '@/lib/calculo/month'
 import { addDays, monthOf, weekdayOf } from '@/lib/calculo/tz'
 import { parseHM } from '@/lib/calculo/format'
 import { buildEmptyDay } from '@/lib/day-view'
-import type { DayComputed } from '@/lib/data'
+import type { DayComputed, PunchView } from '@/lib/data'
 import type { Settings } from '@/lib/types'
 
 const WEEKDAYS = ['dom.', 'seg.', 'ter.', 'qua.', 'qui.', 'sex.', 'sáb.']
@@ -46,6 +47,11 @@ export function HojeClient({
   }, [currentDate])
 
   const day = days[currentDate] ?? buildEmptyDay(currentDate, settings, today, 0)
+  const showToast = useToast()
+  const [optimisticPunches, addOptimisticPunch] = useOptimistic(
+    day.punches,
+    (current: PunchView[], punch: PunchView) => [...current, punch].sort((a, b) => a.minutes - b.minutes)
+  )
   const banco = bancoTotal(dayTotals)
   const limitMinutes = settings.entry_limit_time ? parseHM(settings.entry_limit_time.slice(0, 5)) : null
   const goToday = useRef<() => void>(() => setCurrentDate(today))
@@ -88,17 +94,23 @@ export function HojeClient({
         <GoalBar progress={progress} bancoHojeMinutes={bancoHojeMinutes} />
         <DayLive
           date={currentDate}
-          punches={day.punches}
+          punches={optimisticPunches}
           isWorkDay={day.isWorkDay}
           goalMinutes={settings.daily_goal_minutes}
           limitMinutes={limitMinutes}
           warnBeforeMinutes={settings.warn_before_minutes}
         />
-        <PunchList date={currentDate} punches={day.punches} />
+        <PunchList date={currentDate} punches={optimisticPunches} />
         <BalanceTargetSelector date={currentDate} current={day.balanceTarget} />
         <DayMeta date={currentDate} tags={day.tags} description={day.description} />
       </div>
-      <PunchFab date={currentDate} isToday={currentDate === today} punchCount={day.punches.length} />
+      <PunchFab
+        date={currentDate}
+        isToday={currentDate === today}
+        punchCount={optimisticPunches.length}
+        onOptimistic={addOptimisticPunch}
+        onToast={showToast}
+      />
     </main>
   )
 }
