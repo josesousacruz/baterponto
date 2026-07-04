@@ -98,7 +98,7 @@ export function HojeClient({
         <BalanceTargetSelector date={currentDate} current={day.balanceTarget} />
         <DayMeta date={currentDate} tags={day.tags} description={day.description} />
       </div>
-      <PunchFab date={currentDate} isToday={currentDate === today} />
+      <PunchFab date={currentDate} isToday={currentDate === today} punchCount={day.punches.length} />
     </main>
   )
 }

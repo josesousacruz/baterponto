@@ -1,12 +1,15 @@
 'use client'
 
 import { useState, useTransition } from 'react'
+import { Plus } from 'lucide-react'
 import { addPunch, punchNow } from '@/lib/actions/punches'
+import { nextRole, roleActionLabel } from '@/lib/calculo/roles'
 
-export function PunchFab({ date, isToday }: { date: string; isToday: boolean }) {
+export function PunchFab({ date, isToday, punchCount }: { date: string; isToday: boolean; punchCount: number }) {
   const [open, setOpen] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [pending, startTransition] = useTransition()
+  const upcoming = nextRole(punchCount)
 
   return (
     <>
@@ -14,9 +17,9 @@ export function PunchFab({ date, isToday }: { date: string; isToday: boolean }) 
         <button
           onClick={() => setOpen(true)}
           aria-label="Adicionar batida"
-          className="pointer-events-auto absolute bottom-4 right-4 h-16 w-16 rounded-2xl bg-gold text-4xl font-bold text-black shadow-lg"
+          className="glow-gold pointer-events-auto absolute bottom-4 right-4 flex h-16 w-16 items-center justify-center rounded-2xl bg-gold text-black shadow-lg"
         >
-          +
+          <Plus className="h-8 w-8" strokeWidth={3} />
         </button>
       </div>
       {open && (
@@ -39,7 +42,7 @@ export function PunchFab({ date, isToday }: { date: string; isToday: boolean }) 
                 }
                 className="mb-4 w-full rounded-xl bg-gold py-3 font-bold text-black"
               >
-                Bater agora
+                {roleActionLabel(upcoming)}
               </button>
             )}
             <form

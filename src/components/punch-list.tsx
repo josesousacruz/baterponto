@@ -1,14 +1,26 @@
 'use client'
 
 import { useState, useTransition } from 'react'
+import { ArrowRightLeft, LogIn, LogOut, Pencil, Trash2, Utensils, UtensilsCrossed } from 'lucide-react'
 import { deletePunch, updatePunch } from '@/lib/actions/punches'
 import { fmtHM } from '@/lib/calculo/format'
+import { punchRoles, roleLabel, type PunchRole } from '@/lib/calculo/roles'
 import type { PunchView } from '@/lib/data'
+
+function RoleIcon({ role }: { role: PunchRole }) {
+  const cls = 'h-5 w-5'
+  if (role === 'entrada') return <LogIn className={`${cls} text-positive`} />
+  if (role === 'inicio_almoco') return <Utensils className={`${cls} text-gold`} />
+  if (role === 'fim_almoco') return <UtensilsCrossed className={`${cls} text-gold`} />
+  if (role === 'saida') return <LogOut className={`${cls} text-negative`} />
+  return <ArrowRightLeft className={`${cls} text-muted`} />
+}
 
 export function PunchList({ date, punches }: { date: string; punches: PunchView[] }) {
   const [editing, setEditing] = useState<string | null>(null)
   const [error, setError] = useState<string | null>(null)
   const [pending, startTransition] = useTransition()
+  const roles = punchRoles(punches.length)
 
   const rows: React.ReactNode[] = []
   punches.forEach((punch, i) => {
@@ -19,8 +31,9 @@ export function PunchList({ date, punches }: { date: string; punches: PunchView[
         </p>
       )
     }
+    const role = roles[i]
     rows.push(
-      <div key={punch.id} className="rounded-xl bg-surface px-4 py-3">
+      <div key={punch.id} className="grad-card animate-punch-in rounded-xl px-4 py-3">
         {editing === punch.id ? (
           <form
             className="flex items-center gap-2"
@@ -51,14 +64,20 @@ export function PunchList({ date, punches }: { date: string; punches: PunchView[
               defaultValue={punch.note ?? ''}
               className="min-w-0 flex-1 rounded bg-surface-2 px-2 py-1 text-sm"
             />
-            <button disabled={pending} className="font-bold text-positive">✓</button>
-            <button type="button" onClick={() => setEditing(null)} className="text-muted">✕</button>
+            <button disabled={pending} className="font-bold text-positive" aria-label="Salvar">✓</button>
+            <button type="button" onClick={() => setEditing(null)} className="text-muted" aria-label="Cancelar">✕</button>
           </form>
         ) : (
           <div className="flex items-center gap-3">
-            <span aria-label={punch.direction}>{punch.direction === 'entrada' ? '➡️' : '⬅️'}</span>
-            <button onClick={() => setEditing(punch.id)} className="flex-1 text-center text-2xl font-semibold">
-              {fmtHM(punch.minutes)}
+            <RoleIcon role={role} />
+            <div className="flex-1">
+              <p className="text-xs text-muted">{roleLabel(role)}</p>
+              <button onClick={() => setEditing(punch.id)} className="text-2xl font-semibold">
+                {fmtHM(punch.minutes)}
+              </button>
+            </div>
+            <button onClick={() => setEditing(punch.id)} className="text-muted" aria-label="Editar batida">
+              <Pencil className="h-4 w-4" />
             </button>
             <button
               disabled={pending}
@@ -71,7 +90,7 @@ export function PunchList({ date, punches }: { date: string; punches: PunchView[
               className="text-muted"
               aria-label="Excluir batida"
             >
-              🗑️
+              <Trash2 className="h-4 w-4" />
             </button>
           </div>
         )}
