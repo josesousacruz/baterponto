@@ -7,6 +7,7 @@ import { DayLive } from '@/components/day-live'
 import { DayMeta } from '@/components/day-meta'
 import { PunchFab } from '@/components/punch-fab'
 import { PunchList } from '@/components/punch-list'
+import { WeekStrip } from '@/components/week-strip'
 import { bancoTotal, type DayTotals } from '@/lib/calculo/month'
 import { addDays, weekdayOf } from '@/lib/calculo/tz'
 import { parseHM } from '@/lib/calculo/format'
@@ -67,6 +68,13 @@ export function HojeClient({
         bancoMinutes={banco}
       />
       <div className="flex flex-col gap-4 p-4">
+        <WeekStrip
+          days={days}
+          settings={settings}
+          today={today}
+          currentDate={currentDate}
+          onPick={setCurrentDate}
+        />
         <DayLive
           date={currentDate}
           punches={day.punches}
