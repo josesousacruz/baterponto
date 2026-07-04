@@ -9,3 +9,4 @@ logs/
 tmp/
 .claude/
 .superpowers/
+supabase/.temp/
