@@ -55,7 +55,8 @@ Sem novas tabelas. `punches` e `day_records` inalterados — os papéis das bati
 - **Barra de meta** sob o cabeçalho: `Banco 12:40 / 40:00 · 32%` com barra de progresso da meta completa; chip **"Banco hoje: +00:31"** (contribuição do dia, ao vivo). Sem meta definida → cartão "Defina sua meta de banco de horas →" apontando para /mais.
 - **Chip de saída prevista** na barra de progresso do dia: "🕔 Saída prevista 17:23", atualizado no tick de 30s; vira "✓ Meta cumprida" ao atingir; ausente sem jornada aberta.
 - **Faixa semanal** (`WeekStrip`): dom–sáb com saldo por dia (verde/vermelho, "—" sem registro, "!" inconsistente), hoje contornado em dourado; clique troca o dia instantaneamente.
-- **Batidas nomeadas:** rótulo + ícone por papel (Entrada, Início almoço, Fim almoço, Saída); extras genéricos. "Bater agora" antecipa o papel ("Registrar início do almoço").
+- **Batidas nomeadas:** rótulo + ícone por papel (Entrada, Início almoço, Fim almoço, Saída); extras genéricos.
+- **Bater ponto (botão único):** o FAB abre uma folha única "Registrar {papel}" com um campo de horário grande. Em "hoje", o campo mostra o **horário atual ao vivo** (atualiza a cada segundo, indicador "● ao vivo") pré-preenchido e editável — confirma antes de registrar. Se não editar, usa o horário real do servidor (`punchNow`); se editar, ou em dia passado (campo em branco para digitar a batida que faltou), usa `addPunch`. Direção derivada por paridade; sem seletor de entrada/saída nem formulário separado.
 - **Hora extra do dia** (quando destino = hora extra): "Hora extra do dia +00:45 · R$ 15,34".
 - **Navegação:** setas ‹ ›, swipe horizontal (limiar ~60px, desliza o conteúdo), aba "Hoje" volta ao dia atual — tudo client-side, instantâneo.
 - **Feedback:** batida otimista com `useOptimistic` (aparece na hora, pulso verde/rosa no card, "pop" no botão), toast de sucesso ("Início do almoço registrado às 12:55"); erro reverte + toast vermelho.
