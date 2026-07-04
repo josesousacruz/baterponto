@@ -1,0 +1,85 @@
+'use client'
+
+import { useEffect, useRef, useState } from 'react'
+import { MetricsHeader } from '@/components/metrics-header'
+import { BalanceTargetSelector } from '@/components/balance-target'
+import { DayLive } from '@/components/day-live'
+import { DayMeta } from '@/components/day-meta'
+import { PunchFab } from '@/components/punch-fab'
+import { PunchList } from '@/components/punch-list'
+import { bancoTotal, type DayTotals } from '@/lib/calculo/month'
+import { addDays, weekdayOf } from '@/lib/calculo/tz'
+import { parseHM } from '@/lib/calculo/format'
+import { buildEmptyDay } from '@/lib/day-view'
+import type { DayComputed } from '@/lib/data'
+import type { Settings } from '@/lib/types'
+
+const WEEKDAYS = ['dom.', 'seg.', 'ter.', 'qua.', 'qui.', 'sex.', 'sáb.']
+
+function titleOf(date: string, today: string): string {
+  if (date === today) return 'Hoje'
+  const [y, m, d] = date.split('-')
+  return `${WEEKDAYS[weekdayOf(date)]}, ${d}/${m}/${y.slice(2)}`
+}
+
+export function HojeClient({
+  days,
+  dayTotals,
+  settings,
+  today,
+  initialDate,
+}: {
+  days: Record<string, DayComputed>
+  dayTotals: DayTotals[]
+  settings: Settings
+  today: string
+  initialDate: string
+}) {
+  const [currentDate, setCurrentDate] = useState(initialDate)
+
+  // Mantém a URL sincronizada sem recarregar (links continuam compartilháveis).
+  useEffect(() => {
+    window.history.replaceState(null, '', `/hoje?date=${currentDate}`)
+  }, [currentDate])
+
+  const day = days[currentDate] ?? buildEmptyDay(currentDate, settings, today, 0)
+  const banco = bancoTotal(dayTotals)
+  const limitMinutes = settings.entry_limit_time ? parseHM(settings.entry_limit_time.slice(0, 5)) : null
+  const goToday = useRef<() => void>(() => setCurrentDate(today))
+  goToday.current = () => setCurrentDate(today)
+
+  // Atalho: clicar na aba "Hoje" quando já está em /hoje volta ao dia atual.
+  useEffect(() => {
+    const handler = () => goToday.current()
+    window.addEventListener('baterponto:go-today', handler)
+    return () => window.removeEventListener('baterponto:go-today', handler)
+  }, [])
+
+  return (
+    <main>
+      <MetricsHeader
+        title={titleOf(currentDate, today)}
+        onPrev={() => setCurrentDate(addDays(currentDate, -1))}
+        onNext={() => setCurrentDate(addDays(currentDate, 1))}
+        totalMinutes={day.summary.workedMinutes}
+        saldoLabel="Saldo do dia"
+        saldoMinutes={day.summary.saldoMinutes}
+        bancoMinutes={banco}
+      />
+      <div className="flex flex-col gap-4 p-4">
+        <DayLive
+          date={currentDate}
+          punches={day.punches}
+          isWorkDay={day.isWorkDay}
+          goalMinutes={settings.daily_goal_minutes}
+          limitMinutes={limitMinutes}
+          warnBeforeMinutes={settings.warn_before_minutes}
+        />
+        <PunchList date={currentDate} punches={day.punches} />
+        <BalanceTargetSelector date={currentDate} current={day.balanceTarget} />
+        <DayMeta date={currentDate} tags={day.tags} description={day.description} />
+      </div>
+      <PunchFab date={currentDate} isToday={currentDate === today} />
+    </main>
+  )
+}

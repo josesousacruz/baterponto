@@ -5,14 +5,18 @@ export function MetricsHeader({
   title,
   prevHref,
   nextHref,
+  onPrev,
+  onNext,
   totalMinutes,
   saldoLabel,
   saldoMinutes,
   bancoMinutes,
 }: {
   title: string
-  prevHref: string
-  nextHref: string
+  prevHref?: string
+  nextHref?: string
+  onPrev?: () => void
+  onNext?: () => void
   totalMinutes: number
   saldoLabel: string
   saldoMinutes: number
@@ -20,12 +24,22 @@ export function MetricsHeader({
 }) {
   const saldoColor = saldoMinutes < 0 ? 'text-negative' : 'text-positive'
   const bancoColor = bancoMinutes < 0 ? 'text-negative' : 'text-positive'
+  const Prev = onPrev ? (
+    <button onClick={onPrev} className="px-3 py-1 text-2xl" aria-label="Anterior">‹</button>
+  ) : (
+    <Link href={prevHref ?? '#'} className="px-3 py-1 text-2xl" aria-label="Anterior">‹</Link>
+  )
+  const Next = onNext ? (
+    <button onClick={onNext} className="px-3 py-1 text-2xl" aria-label="Próximo">›</button>
+  ) : (
+    <Link href={nextHref ?? '#'} className="px-3 py-1 text-2xl" aria-label="Próximo">›</Link>
+  )
   return (
-    <header className="rounded-b-3xl bg-header px-4 pb-6 pt-4">
+    <header className="grad-header rounded-b-3xl px-4 pb-6 pt-4">
       <div className="flex items-center justify-between">
-        <Link href={prevHref} className="px-3 py-1 text-2xl" aria-label="Anterior">‹</Link>
+        {Prev}
         <h1 className="text-2xl font-semibold">{title}</h1>
-        <Link href={nextHref} className="px-3 py-1 text-2xl" aria-label="Próximo">›</Link>
+        {Next}
       </div>
       <div className="mt-4 grid grid-cols-3 text-center">
         <div>
