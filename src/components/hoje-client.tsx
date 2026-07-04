@@ -40,6 +40,13 @@ export function HojeClient({
   initialDate: string
 }) {
   const [currentDate, setCurrentDate] = useState(initialDate)
+  const [slide, setSlide] = useState<'left' | 'right' | null>(null)
+  const touchStartX = useRef<number | null>(null)
+
+  function goToDate(next: string, dir: 'left' | 'right') {
+    setSlide(dir)
+    setCurrentDate(next)
+  }
 
   // Mantém a URL sincronizada sem recarregar (links continuam compartilháveis).
   useEffect(() => {
@@ -76,14 +83,27 @@ export function HojeClient({
     <main>
       <MetricsHeader
         title={titleOf(currentDate, today)}
-        onPrev={() => setCurrentDate(addDays(currentDate, -1))}
-        onNext={() => setCurrentDate(addDays(currentDate, 1))}
+        onPrev={() => goToDate(addDays(currentDate, -1), 'right')}
+        onNext={() => goToDate(addDays(currentDate, 1), 'left')}
         totalMinutes={day.summary.workedMinutes}
         saldoLabel="Saldo do dia"
         saldoMinutes={day.summary.saldoMinutes}
         bancoMinutes={banco}
       />
-      <div className="flex flex-col gap-4 p-4">
+      <div
+        key={currentDate}
+        className={`flex flex-col gap-4 p-4 ${slide === 'left' ? 'slide-left' : slide === 'right' ? 'slide-right' : ''}`}
+        onTouchStart={(e) => {
+          touchStartX.current = e.touches[0].clientX
+        }}
+        onTouchEnd={(e) => {
+          if (touchStartX.current === null) return
+          const dx = e.changedTouches[0].clientX - touchStartX.current
+          touchStartX.current = null
+          if (dx <= -60) goToDate(addDays(currentDate, 1), 'left')
+          else if (dx >= 60) goToDate(addDays(currentDate, -1), 'right')
+        }}
+      >
         <WeekStrip
           days={days}
           settings={settings}
