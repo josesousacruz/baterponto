@@ -13,7 +13,8 @@ import { WeekStrip } from '@/components/week-strip'
 import { bancoProgress, bancoHoje } from '@/lib/calculo/goal'
 import { bancoTotal, type DayTotals } from '@/lib/calculo/month'
 import { addDays, monthOf, weekdayOf } from '@/lib/calculo/tz'
-import { parseHM } from '@/lib/calculo/format'
+import { fmtHM, parseHM } from '@/lib/calculo/format'
+import { overtimeValueCents, fmtBRL } from '@/lib/calculo/dinheiro'
 import { buildEmptyDay } from '@/lib/day-view'
 import type { DayComputed, PunchView } from '@/lib/data'
 import type { Settings } from '@/lib/types'
@@ -78,6 +79,10 @@ export function HojeClient({
     month: monthOf(currentDate),
   })
   const bancoHojeMinutes = bancoHoje(day.summary, day.balanceTarget)
+  const overtimeToday =
+    day.balanceTarget === 'hora_extra' && !day.summary.inconsistent && day.summary.saldoMinutes > 0 && settings.monthly_salary_cents
+      ? overtimeValueCents(day.summary.saldoMinutes, settings.monthly_salary_cents, settings.overtime_percent)
+      : null
 
   return (
     <main>
@@ -122,6 +127,12 @@ export function HojeClient({
         />
         <PunchList date={currentDate} punches={optimisticPunches} />
         <BalanceTargetSelector date={currentDate} current={day.balanceTarget} />
+        {overtimeToday !== null && (
+          <p className="grad-card rounded-xl px-4 py-3 text-center text-sm font-semibold">
+            Hora extra do dia: <span className="text-positive">{fmtHM(day.summary.saldoMinutes)}</span> ·{' '}
+            <span className="text-gold">{fmtBRL(overtimeToday)}</span>
+          </p>
+        )}
         <DayMeta date={currentDate} tags={day.tags} description={day.description} />
       </div>
       <PunchFab
