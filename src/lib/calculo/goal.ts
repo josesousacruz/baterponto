@@ -23,11 +23,7 @@ export function bancoProgress(input: {
   return { current, target, pct }
 }
 
-/** Contribuição de um dia ao banco (coerente com bancoTotal). */
-export function bancoHoje(
-  summary: { inconsistent: boolean; saldoMinutes: number },
-  balanceTarget: 'banco' | 'hora_extra'
-): number {
-  if (summary.inconsistent) return 0
-  return balanceTarget === 'banco' ? summary.saldoMinutes : Math.min(0, summary.saldoMinutes)
+/** Contribuição de um dia ao banco (coerente com bancoTotal): o saldo do dia, ou 0 se inconsistente. */
+export function bancoHoje(summary: { inconsistent: boolean; saldoMinutes: number }): number {
+  return summary.inconsistent ? 0 : summary.saldoMinutes
 }

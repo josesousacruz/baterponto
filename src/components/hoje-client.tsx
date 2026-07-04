@@ -2,7 +2,6 @@
 
 import { useEffect, useOptimistic, useRef, useState } from 'react'
 import { MetricsHeader } from '@/components/metrics-header'
-import { BalanceTargetSelector } from '@/components/balance-target'
 import { DayLive } from '@/components/day-live'
 import { DayMeta } from '@/components/day-meta'
 import { GoalBar } from '@/components/goal-bar'
@@ -78,9 +77,10 @@ export function HojeClient({
     goalType: settings.banco_goal_type,
     month: monthOf(currentDate),
   })
-  const bancoHojeMinutes = bancoHoje(day.summary, day.balanceTarget)
+  const bancoHojeMinutes = bancoHoje(day.summary)
+  // Todo saldo positivo é hora extra a receber (sem escolha por dia): banco e hora extra andam juntos.
   const overtimeToday =
-    day.balanceTarget === 'hora_extra' && !day.summary.inconsistent && day.summary.saldoMinutes > 0 && settings.monthly_salary_cents
+    !day.summary.inconsistent && day.summary.saldoMinutes > 0 && settings.monthly_salary_cents
       ? overtimeValueCents(day.summary.saldoMinutes, settings.monthly_salary_cents, settings.overtime_percent)
       : null
 
@@ -126,7 +126,6 @@ export function HojeClient({
           warnBeforeMinutes={settings.warn_before_minutes}
         />
         <PunchList date={currentDate} punches={optimisticPunches} />
-        <BalanceTargetSelector date={currentDate} current={day.balanceTarget} />
         {overtimeToday !== null && (
           <p className="grad-card rounded-xl px-4 py-3 text-center text-sm font-semibold">
             Hora extra do dia: <span className="text-positive">{fmtHM(day.summary.saldoMinutes)}</span> ·{' '}

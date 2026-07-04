@@ -162,11 +162,10 @@ export default async function CalendarioPage({
                         {day?.summary.inconsistent && <p className="text-xs text-negative">!</p>}
                         {day && day.summary.hasRecord && !day.summary.inconsistent && (
                           (() => {
-                            const contrib = bancoHoje(day.summary, day.balanceTarget)
-                            const isOvertime = day.balanceTarget === 'hora_extra' && day.summary.saldoMinutes > 0
+                            const contrib = bancoHoje(day.summary)
                             return (
-                              <p className={`mt-1 text-sm ${isOvertime ? 'text-gold' : contrib < 0 ? 'text-negative' : 'text-positive'}`}>
-                                {isOvertime ? fmtSigned(day.summary.saldoMinutes) : fmtSigned(contrib)}
+                              <p className={`mt-1 text-sm ${contrib < 0 ? 'text-negative' : 'text-positive'}`}>
+                                {fmtSigned(contrib)}
                               </p>
                             )
                           })()

@@ -22,7 +22,8 @@ describe('totais', () => {
     d('2026-06-29', 26),
     d('2026-06-30', 32),
     d('2026-07-01', 31),
-    d('2026-07-02', 45, 'hora_extra'),
+    d('2026-07-02', 45),
+    d('2026-07-05', -20),
     d('2026-07-03', 60, 'banco', { inconsistent: true }),
   ]
 
@@ -32,17 +33,13 @@ describe('totais', () => {
     expect(t.workedMinutes).toBe(497 + 506 + 512)
   })
 
-  it('banco acumula todos os meses, só destino banco e dias consistentes', () => {
-    expect(bancoTotal(days)).toBe(17 + 26 + 32 + 31)
+  it('banco = saldo corrido de todos os dias consistentes (positivos e negativos)', () => {
+    // inconsistente (60) fora; negativo (-20) desconta
+    expect(bancoTotal(days)).toBe(17 + 26 + 32 + 31 + 45 - 20)
   })
 
-  it('hora extra acumula separado', () => {
-    expect(horaExtraTotal(days)).toBe(45)
-  })
-
-  it('dia negativo com destino hora extra desconta do banco', () => {
-    const withDeficit = [...days, d('2026-07-06', -30, 'hora_extra')]
-    expect(bancoTotal(withDeficit)).toBe(17 + 26 + 32 + 31 - 30)
-    expect(horaExtraTotal(withDeficit)).toBe(45)
+  it('hora extra = soma da parte positiva de todos os dias consistentes', () => {
+    // negativo e inconsistente não contam
+    expect(horaExtraTotal(days)).toBe(17 + 26 + 32 + 31 + 45)
   })
 })

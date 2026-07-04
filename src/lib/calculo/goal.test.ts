@@ -42,16 +42,12 @@ describe('bancoProgress', () => {
 })
 
 describe('bancoHoje', () => {
-  it('destino banco = saldo do dia', () => {
-    expect(bancoHoje({ inconsistent: false, saldoMinutes: 31 }, 'banco')).toBe(31)
-  })
-
-  it('destino hora extra: só o déficit desconta do banco', () => {
-    expect(bancoHoje({ inconsistent: false, saldoMinutes: 45 }, 'hora_extra')).toBe(0)
-    expect(bancoHoje({ inconsistent: false, saldoMinutes: -30 }, 'hora_extra')).toBe(-30)
+  it('dia consistente = saldo do dia (positivo ou negativo)', () => {
+    expect(bancoHoje({ inconsistent: false, saldoMinutes: 31 })).toBe(31)
+    expect(bancoHoje({ inconsistent: false, saldoMinutes: -30 })).toBe(-30)
   })
 
   it('dia inconsistente contribui zero', () => {
-    expect(bancoHoje({ inconsistent: true, saldoMinutes: 60 }, 'banco')).toBe(0)
+    expect(bancoHoje({ inconsistent: true, saldoMinutes: 60 })).toBe(0)
   })
 })
