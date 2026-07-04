@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react'
 import { summarizeDay } from '@/lib/calculo/day'
 import { entryLimitStatus } from '@/lib/calculo/entry-limit'
+import { exitForecast } from '@/lib/calculo/forecast'
 import { fmtHM } from '@/lib/calculo/format'
 import { APP_TZ, nowMinutesLocal, todayLocal } from '@/lib/calculo/tz'
 import type { PunchView } from '@/lib/data'
@@ -38,6 +39,7 @@ export function DayLive({
     ? entryLimitStatus({ nowMinutes, limitMinutes, warnBeforeMinutes, hasEntry, isWorkDay })
     : { kind: 'none' as const }
   const pct = Math.round(summary.progress * 10000) / 100
+  const exit = isToday && summary.inProgress ? exitForecast({ punches, goalMinutes, nowMinutes }) : null
 
   return (
     <div className="flex flex-col gap-3">
@@ -56,7 +58,7 @@ export function DayLive({
           Dia inconsistente: corrija as batidas para entrar no banco de horas
         </p>
       )}
-      <div className="rounded-xl bg-surface px-4 py-3">
+      <div className="grad-card rounded-xl px-4 py-3">
         <div className="flex items-center justify-between text-sm font-semibold">
           <span>Faltam: {fmtHM(summary.remainingMinutes)}</span>
           <span>{pct.toFixed(2)}%</span>
@@ -65,7 +67,11 @@ export function DayLive({
         <div className="mt-2 h-2 overflow-hidden rounded-full bg-surface-2">
           <div className="h-full bg-positive" style={{ width: `${pct}%` }} />
         </div>
-        {summary.inProgress && <p className="mt-2 text-center text-sm text-muted">Em andamento</p>}
+        {isToday && summary.inProgress && (
+          <p className="mt-2 text-center text-sm font-semibold text-gold">
+            {exit !== null ? `🕔 Saída prevista ${fmtHM(exit)}` : '✓ Meta cumprida'}
+          </p>
+        )}
       </div>
     </div>
   )

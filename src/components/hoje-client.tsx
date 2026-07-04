@@ -5,11 +5,13 @@ import { MetricsHeader } from '@/components/metrics-header'
 import { BalanceTargetSelector } from '@/components/balance-target'
 import { DayLive } from '@/components/day-live'
 import { DayMeta } from '@/components/day-meta'
+import { GoalBar } from '@/components/goal-bar'
 import { PunchFab } from '@/components/punch-fab'
 import { PunchList } from '@/components/punch-list'
 import { WeekStrip } from '@/components/week-strip'
+import { bancoProgress, bancoHoje } from '@/lib/calculo/goal'
 import { bancoTotal, type DayTotals } from '@/lib/calculo/month'
-import { addDays, weekdayOf } from '@/lib/calculo/tz'
+import { addDays, monthOf, weekdayOf } from '@/lib/calculo/tz'
 import { parseHM } from '@/lib/calculo/format'
 import { buildEmptyDay } from '@/lib/day-view'
 import type { DayComputed } from '@/lib/data'
@@ -56,6 +58,14 @@ export function HojeClient({
     return () => window.removeEventListener('baterponto:go-today', handler)
   }, [])
 
+  const progress = bancoProgress({
+    days: dayTotals,
+    goalMinutes: settings.banco_goal_minutes,
+    goalType: settings.banco_goal_type,
+    month: monthOf(currentDate),
+  })
+  const bancoHojeMinutes = bancoHoje(day.summary, day.balanceTarget)
+
   return (
     <main>
       <MetricsHeader
@@ -75,6 +85,7 @@ export function HojeClient({
           currentDate={currentDate}
           onPick={setCurrentDate}
         />
+        <GoalBar progress={progress} bancoHojeMinutes={bancoHojeMinutes} />
         <DayLive
           date={currentDate}
           punches={day.punches}
