@@ -1,5 +1,6 @@
 import { redirect } from 'next/navigation'
 import { BottomNav } from '@/components/bottom-nav'
+import { ToastProvider } from '@/components/toast'
 import { createClient } from '@/lib/supabase/server'
 
 export default async function AppLayout({ children }: { children: React.ReactNode }) {
@@ -10,9 +11,11 @@ export default async function AppLayout({ children }: { children: React.ReactNod
   } = await supabase.auth.getUser()
   if (!user) redirect('/login')
   return (
-    <div className="pb-24">
-      {children}
-      <BottomNav />
-    </div>
+    <ToastProvider>
+      <div className="pb-24">
+        {children}
+        <BottomNav />
+      </div>
+    </ToastProvider>
   )
 }
