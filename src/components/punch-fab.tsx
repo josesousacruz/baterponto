@@ -54,11 +54,13 @@ function rnd<T>(arr: T[]): T {
 }
 
 const ZOEIRA_ATRASO = [
-  (min: number) => `Atrasado ${min} min hoje… 🐌`,
-  (_min: number) => 'O relógio ganhou de você hoje ⏰😅',
-  (_min: number) => 'Chegou voando… pra trás 😬',
-  (min: number) => `${min} min de atraso — bora recuperar 💪`,
-  (_min: number) => 'A cama estava confortável, né? 🥲',
+  (min: number) => `${min} min atrasado. O RH já anotou aí, viu 📝`,
+  (_min: number) => 'Bom dia? Boa TARDE, né campeão ⏰',
+  (_min: number) => 'Trânsito de novo? Conta outra 🚗🙄',
+  (min: number) => `${min} min... dava pra ter tomado café e MESMO ASSIM chegar atrasado 🐌`,
+  (_min: number) => 'Chegou essa hora e ainda quer salário integral? 💸😏',
+  (_min: number) => 'A cama ganhou de você. De novo. 🛏️🏆',
+  (_min: number) => 'O chefe olhou o relógio. E depois olhou pra você 👀',
 ]
 
 type Feedback = { emojis?: string[]; message: string }
@@ -77,30 +79,57 @@ function feedbackBatida(opts: {
     if (entryLimitMinutes !== null && minutes > entryLimitMinutes) {
       return { emojis: ['🐌', '⏰', '😬', '😅', '🥲'], message: rnd(ZOEIRA_ATRASO)(minutes - entryLimitMinutes) }
     }
-    return { message: rnd(['Bom dia! Bora produzir ☀️', 'No horário! 👏', 'Chegou! Que comece o dia 💪']) }
+    return {
+      message: rnd([
+        'No horário?! Anota no calendário 📅',
+        'Pontual hoje. Tá passando bem? 🤨',
+        'Bom dia, funcionário do mês (por enquanto) 🏆',
+      ]),
+    }
   }
 
   if (role === 'inicio_almoco') {
     return {
       emojis: ['🍽️', '🍔', '🍕', '🍟', '😋'],
-      message: rnd(['Bom almoço! 🍽️', 'Merece esse rango 😋', 'O corpo agradece 🍔', 'Hora sagrada do almoço 🍕']),
+      message: rnd([
+        'Almoço? Mal esquentou a cadeira 🪑😏',
+        'Sagrado horário de sumir por 1h 🕐',
+        'Vai comer o quê, o prejuízo da empresa? 🍔',
+        'Come rápido que o trabalho não anda sozinho 😅',
+      ]),
     }
   }
 
   if (role === 'fim_almoco') {
     return {
       emojis: ['☕', '⚡', '💪', '🎯'],
-      message: rnd(['De volta! Foco total 🎯', 'Recarregado? Bora 💪', 'Últimos rounds do dia ☕', 'Cadê o café? ⚡']),
+      message: rnd([
+        'Voltou? Achei que tinha pedido demissão no rango 🍽️',
+        'De volta pra fingir que trabalha ☕😅',
+        'Soninho pós-almoço garantido 😴',
+        'Bora, que a tarde não passa sozinha 🎯',
+      ]),
     }
   }
 
   if (role === 'saida') {
     if (scheduledEndMinutes !== null && minutes > scheduledEndMinutes) {
-      return { message: rnd(['Guerreiro! Ficou até tarde 💪🎉', 'Hora extra hoje, hein! 🔥', 'Dedicação nível 100 👏']) }
+      return {
+        message: rnd([
+          'Hora extra? O salário que não aumenta agradece 💸😮‍💨',
+          'Ficou até tarde. Herói sem capa (e sem adicional justo) 🦸',
+          'Guerreiro! Ou só não tem o que fazer em casa? 🤔🔥',
+        ]),
+      }
     }
     return {
-      emojis: ['🏃', '💨', '🎈', '🍻', '🎉'],
-      message: rnd(['Fim de expediente! 🏃💨', 'Liberdade! Até amanhã 🎈', 'Bora pra casa! 🍻']),
+      emojis: ['🏃', '💨', '🎈', '🍻', '🚪'],
+      message: rnd([
+        'Saindo? Mal chegou! 🏃💨',
+        'Foge enquanto o chefe não olha 👀🚪',
+        'Bateu o ponto e sumiu — recorde de velocidade 🏎️',
+        'Liberdade condicional até amanhã 🎈',
+      ]),
     }
   }
 
