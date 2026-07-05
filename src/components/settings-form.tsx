@@ -1,6 +1,7 @@
 'use client'
 
 import { useState, useTransition } from 'react'
+import { useToast } from '@/components/toast'
 import { updateSettings } from '@/lib/actions/settings'
 import { fmtHM, parseHM } from '@/lib/calculo/format'
 import type { Settings } from '@/lib/types'
@@ -13,30 +14,29 @@ function centsToReais(cents: number | null): string {
 
 export function SettingsForm({ settings }: { settings: Settings }) {
   const [workDays, setWorkDays] = useState<number[]>(settings.work_days)
-  const [message, setMessage] = useState<string | null>(null)
   const [pending, startTransition] = useTransition()
+  const showToast = useToast()
 
   return (
     <form
       className="flex flex-col gap-4"
       action={(formData) => {
         startTransition(async () => {
-          setMessage(null)
           const goalMinutes = parseHM(String(formData.get('goal') ?? ''))
           if (goalMinutes === null) {
-            setMessage('Meta diária inválida')
+            showToast('Meta diária inválida', 'error')
             return
           }
           const bancoRaw = String(formData.get('banco_goal') ?? '')
           const bancoMinutes = bancoRaw ? parseHM(bancoRaw) : null
           if (bancoRaw && bancoMinutes === null) {
-            setMessage('Meta de banco inválida')
+            showToast('Meta de banco inválida', 'error')
             return
           }
           const salaryRaw = String(formData.get('salary') ?? '').replace(',', '.').trim()
           const salaryCents = salaryRaw ? Math.round(Number(salaryRaw) * 100) : null
           if (salaryRaw && (salaryCents === null || Number.isNaN(salaryCents) || salaryCents < 0)) {
-            setMessage('Salário inválido')
+            showToast('Salário inválido', 'error')
             return
           }
           const limit = String(formData.get('limit') ?? '')
@@ -51,12 +51,10 @@ export function SettingsForm({ settings }: { settings: Settings }) {
             monthly_salary_cents: salaryCents,
             overtime_percent: Number(formData.get('overtime') ?? 50),
           })
-          setMessage(result.ok ? 'Configurações salvas' : (result.error ?? 'erro'))
+          showToast(result.ok ? 'Configurações salvas ✓' : (result.error ?? 'Erro ao salvar'), result.ok ? 'success' : 'error')
         })
       }}
     >
-      {message && <p className="rounded-lg bg-surface px-3 py-2 text-center text-sm">{message}</p>}
-
       <label className="flex items-center justify-between rounded-xl bg-surface px-4 py-3">
         <span>Meta diária</span>
         <input name="goal" type="time" required defaultValue={fmtHM(settings.daily_goal_minutes)} className="rounded bg-surface-2 px-2 py-1" />
