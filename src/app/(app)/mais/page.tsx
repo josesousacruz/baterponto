@@ -1,4 +1,5 @@
 import { SettingsForm } from '@/components/settings-form'
+import { PushToggle } from '@/components/push-toggle'
 import { signOut } from '@/lib/actions/auth'
 import { fmtHM, fmtSigned } from '@/lib/calculo/format'
 import { bancoTotal, horaExtraTotal } from '@/lib/calculo/month'
@@ -31,6 +32,7 @@ export default async function MaisPage() {
         </div>
       </header>
       <div className="flex flex-col gap-4 p-4">
+        <PushToggle />
         <SettingsForm settings={settings} />
         <form action={signOut}>
           <button className="w-full rounded-xl bg-surface py-3 font-semibold text-negative">
