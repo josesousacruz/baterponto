@@ -27,16 +27,55 @@ function celebrar() {
   disparo(0.1, { spread: 120, startVelocity: 45 })
 }
 
+// Atraso na entrada: nada de festa — chuva de emojis "tristonhos/engraçados" caindo do topo.
+function zoarAtraso() {
+  const shapes = ['🐌', '⏰', '😬', '😅', '🥲'].map((text) =>
+    confetti.shapeFromText({ text, scalar: 2.4 })
+  )
+  const fim = Date.now() + 1200
+  const cair = () => {
+    confetti({
+      particleCount: 3,
+      startVelocity: 0,
+      gravity: 0.7,
+      ticks: 260,
+      spread: 60,
+      scalar: 2.4,
+      flat: true,
+      shapes,
+      disableForReducedMotion: true,
+      origin: { x: Math.random(), y: -0.1 },
+    })
+    if (Date.now() < fim) requestAnimationFrame(cair)
+  }
+  cair()
+}
+
+const ZOEIRA_ATRASO = [
+  (min: number) => `Atrasado ${min} min hoje… 🐌`,
+  () => 'O relógio ganhou de você hoje ⏰😅',
+  () => 'Chegou voando… pra trás 😬',
+  (min: number) => `${min} min de atraso — bora recuperar 💪`,
+  () => 'A cama estava confortável, né? 🥲',
+]
+
+function mensagemAtraso(min: number): string {
+  const escolha = ZOEIRA_ATRASO[Math.floor(Math.random() * ZOEIRA_ATRASO.length)]
+  return escolha(min)
+}
+
 export function PunchFab({
   date,
   isToday,
   punchCount,
+  entryLimitMinutes,
   onOptimistic,
   onToast,
 }: {
   date: string
   isToday: boolean
   punchCount: number
+  entryLimitMinutes: number | null
   onOptimistic: (punch: PunchView) => void
   onToast: (message: string, variant?: 'success' | 'error') => void
 }) {
@@ -82,8 +121,14 @@ export function PunchFab({
       onOptimistic({ id: `tmp-${minutes}`, minutes, direction, note: null, manual: !useNow })
       const result = useNow ? await punchNow(date) : await addPunch({ date, time: value, direction })
       if (result.ok) {
-        onToast(`${roleLabel(upcoming)} — ponto registrado às ${value}`)
-        celebrar()
+        const atrasado = upcoming === 'entrada' && entryLimitMinutes !== null && minutes > entryLimitMinutes
+        if (atrasado) {
+          zoarAtraso()
+          onToast(mensagemAtraso(minutes - entryLimitMinutes!))
+        } else {
+          onToast(`${roleLabel(upcoming)} — ponto registrado às ${value}`)
+          celebrar()
+        }
         setOpen(false)
       } else {
         onToast(result.error ?? 'Erro ao registrar', 'error')

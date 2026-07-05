@@ -138,6 +138,7 @@ export function HojeClient({
         date={currentDate}
         isToday={currentDate === today}
         punchCount={optimisticPunches.length}
+        entryLimitMinutes={limitMinutes}
         onOptimistic={addOptimisticPunch}
         onToast={showToast}
       />
