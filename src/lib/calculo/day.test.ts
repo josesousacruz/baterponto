@@ -32,26 +32,14 @@ describe('summarizeDay', () => {
     expect(s.hasRecord).toBe(false)
   })
 
-  it('dia com registro desconta a meta mesmo fora da escala', () => {
-    // Sábado (fora da escala) trabalhando 8h45 com meta 8h → saldo +45min, não +8h45
+  it('dia fora da escala soma tudo como saldo positivo', () => {
     const s = summarizeDay({
-      punches: [p('1', 485, 'entrada'), p('2', 720, 'saida'), p('3', 781, 'entrada'), p('4', 1071, 'saida')],
+      punches: [p('1', 540, 'entrada'), p('2', 660, 'saida')],
       isWorkDay: false,
       goalMinutes: 480,
       isToday: false,
     })
-    expect(s.workedMinutes).toBe(525) // 8h45
-    expect(s.saldoMinutes).toBe(45) // 525 - 480
-  })
-
-  it('dia curto com registro abate do banco (abaixo da meta)', () => {
-    const s = summarizeDay({
-      punches: [p('1', 540, 'entrada'), p('2', 660, 'saida')], // 2h
-      isWorkDay: false,
-      goalMinutes: 480,
-      isToday: false,
-    })
-    expect(s.saldoMinutes).toBe(-360) // 120 - 480
+    expect(s.saldoMinutes).toBe(120)
   })
 
   it('jornada em andamento hoje usa nowMinutes e calcula faltante', () => {

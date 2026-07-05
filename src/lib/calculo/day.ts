@@ -53,9 +53,13 @@ export function summarizeDay(input: DayInput): DaySummary {
     if (prevEnd) intervals.push({ afterPair: i - 1, minutes: pairs[i].start.minutes - prevEnd.minutes })
   }
 
-  // A meta diária é a base de todo dia COM registro (bateu ponto), independente da escala:
-  // acima da meta soma ao banco, abaixo abate. Dia sem batida nenhuma é neutro (0).
-  const saldoMinutes = inconsistent || !hasRecord ? 0 : workedMinutes - input.goalMinutes
+  // Dia de trabalho: saldo = trabalhado − meta. Dia fora da escala: tudo trabalhado é extra
+  // (não desconta meta, pois não é dia previsto). Dia sem registro é neutro (0).
+  const saldoMinutes = inconsistent || !hasRecord
+    ? 0
+    : input.isWorkDay
+      ? workedMinutes - input.goalMinutes
+      : workedMinutes
 
   const remainingMinutes = Math.max(0, input.goalMinutes - workedMinutes)
   const progress = input.goalMinutes === 0 ? 1 : Math.min(1, workedMinutes / input.goalMinutes)
