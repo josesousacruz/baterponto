@@ -10,3 +10,5 @@ tmp/
 .claude/
 .superpowers/
 supabase/.temp/
+.vercel
+.env*
