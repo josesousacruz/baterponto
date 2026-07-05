@@ -61,6 +61,7 @@ export function HojeClient({
   )
   const banco = bancoTotal(dayTotals)
   const limitMinutes = settings.entry_limit_time ? parseHM(settings.entry_limit_time.slice(0, 5)) : null
+  const scheduledEndMinutes = parseHM(settings.scheduled_end.slice(0, 5))
   const goToday = useRef<() => void>(() => setCurrentDate(today))
   goToday.current = () => setCurrentDate(today)
 
@@ -139,6 +140,7 @@ export function HojeClient({
         isToday={currentDate === today}
         punchCount={optimisticPunches.length}
         entryLimitMinutes={limitMinutes}
+        scheduledEndMinutes={scheduledEndMinutes}
         onOptimistic={addOptimisticPunch}
         onToast={showToast}
       />

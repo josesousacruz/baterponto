@@ -5,7 +5,7 @@ import confetti from 'canvas-confetti'
 import { Plus } from 'lucide-react'
 import { addPunch, punchNow } from '@/lib/actions/punches'
 import { fmtHM, parseHM } from '@/lib/calculo/format'
-import { nextRole, roleLabel } from '@/lib/calculo/roles'
+import { nextRole, roleLabel, type PunchRole } from '@/lib/calculo/roles'
 import { APP_TZ, nowMinutesLocal } from '@/lib/calculo/tz'
 import type { PunchView } from '@/lib/data'
 
@@ -27,11 +27,9 @@ function celebrar() {
   disparo(0.1, { spread: 120, startVelocity: 45 })
 }
 
-// Atraso na entrada: nada de festa — chuva de emojis "tristonhos/engraçados" caindo do topo.
-function zoarAtraso() {
-  const shapes = ['🐌', '⏰', '😬', '😅', '🥲'].map((text) =>
-    confetti.shapeFromText({ text, scalar: 2.4 })
-  )
+// Chuva de emojis caindo do topo (usada quando não é caso de confete).
+function chuvaEmojis(emojis: string[]) {
+  const shapes = emojis.map((text) => confetti.shapeFromText({ text, scalar: 2.4 }))
   const fim = Date.now() + 1200
   const cair = () => {
     confetti({
@@ -51,17 +49,62 @@ function zoarAtraso() {
   cair()
 }
 
+function rnd<T>(arr: T[]): T {
+  return arr[Math.floor(Math.random() * arr.length)]
+}
+
 const ZOEIRA_ATRASO = [
   (min: number) => `Atrasado ${min} min hoje… 🐌`,
-  () => 'O relógio ganhou de você hoje ⏰😅',
-  () => 'Chegou voando… pra trás 😬',
+  (_min: number) => 'O relógio ganhou de você hoje ⏰😅',
+  (_min: number) => 'Chegou voando… pra trás 😬',
   (min: number) => `${min} min de atraso — bora recuperar 💪`,
-  () => 'A cama estava confortável, né? 🥲',
+  (_min: number) => 'A cama estava confortável, né? 🥲',
 ]
 
-function mensagemAtraso(min: number): string {
-  const escolha = ZOEIRA_ATRASO[Math.floor(Math.random() * ZOEIRA_ATRASO.length)]
-  return escolha(min)
+type Feedback = { emojis?: string[]; message: string }
+
+/** Efeito + mensagem conforme o papel da batida e o horário. */
+function feedbackBatida(opts: {
+  role: PunchRole
+  minutes: number
+  timeLabel: string
+  entryLimitMinutes: number | null
+  scheduledEndMinutes: number | null
+}): Feedback {
+  const { role, minutes, timeLabel, entryLimitMinutes, scheduledEndMinutes } = opts
+
+  if (role === 'entrada') {
+    if (entryLimitMinutes !== null && minutes > entryLimitMinutes) {
+      return { emojis: ['🐌', '⏰', '😬', '😅', '🥲'], message: rnd(ZOEIRA_ATRASO)(minutes - entryLimitMinutes) }
+    }
+    return { message: rnd(['Bom dia! Bora produzir ☀️', 'No horário! 👏', 'Chegou! Que comece o dia 💪']) }
+  }
+
+  if (role === 'inicio_almoco') {
+    return {
+      emojis: ['🍽️', '🍔', '🍕', '🍟', '😋'],
+      message: rnd(['Bom almoço! 🍽️', 'Merece esse rango 😋', 'O corpo agradece 🍔', 'Hora sagrada do almoço 🍕']),
+    }
+  }
+
+  if (role === 'fim_almoco') {
+    return {
+      emojis: ['☕', '⚡', '💪', '🎯'],
+      message: rnd(['De volta! Foco total 🎯', 'Recarregado? Bora 💪', 'Últimos rounds do dia ☕', 'Cadê o café? ⚡']),
+    }
+  }
+
+  if (role === 'saida') {
+    if (scheduledEndMinutes !== null && minutes > scheduledEndMinutes) {
+      return { message: rnd(['Guerreiro! Ficou até tarde 💪🎉', 'Hora extra hoje, hein! 🔥', 'Dedicação nível 100 👏']) }
+    }
+    return {
+      emojis: ['🏃', '💨', '🎈', '🍻', '🎉'],
+      message: rnd(['Fim de expediente! 🏃💨', 'Liberdade! Até amanhã 🎈', 'Bora pra casa! 🍻']),
+    }
+  }
+
+  return { message: `Batida registrada às ${timeLabel}` }
 }
 
 export function PunchFab({
@@ -69,6 +112,7 @@ export function PunchFab({
   isToday,
   punchCount,
   entryLimitMinutes,
+  scheduledEndMinutes,
   onOptimistic,
   onToast,
 }: {
@@ -76,6 +120,7 @@ export function PunchFab({
   isToday: boolean
   punchCount: number
   entryLimitMinutes: number | null
+  scheduledEndMinutes: number | null
   onOptimistic: (punch: PunchView) => void
   onToast: (message: string, variant?: 'success' | 'error') => void
 }) {
@@ -121,14 +166,16 @@ export function PunchFab({
       onOptimistic({ id: `tmp-${minutes}`, minutes, direction, note: null, manual: !useNow })
       const result = useNow ? await punchNow(date) : await addPunch({ date, time: value, direction })
       if (result.ok) {
-        const atrasado = upcoming === 'entrada' && entryLimitMinutes !== null && minutes > entryLimitMinutes
-        if (atrasado) {
-          zoarAtraso()
-          onToast(mensagemAtraso(minutes - entryLimitMinutes!))
-        } else {
-          onToast(`${roleLabel(upcoming)} — ponto registrado às ${value}`)
-          celebrar()
-        }
+        const fb = feedbackBatida({
+          role: upcoming,
+          minutes,
+          timeLabel: value,
+          entryLimitMinutes,
+          scheduledEndMinutes,
+        })
+        if (fb.emojis) chuvaEmojis(fb.emojis)
+        else celebrar()
+        onToast(fb.message)
         setOpen(false)
       } else {
         onToast(result.error ?? 'Erro ao registrar', 'error')
