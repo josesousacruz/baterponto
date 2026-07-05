@@ -7,6 +7,10 @@ import type { Settings } from '@/lib/types'
 
 const WEEKDAYS = ['dom', 'seg', 'ter', 'qua', 'qui', 'sex', 'sáb']
 
+function centsToReais(cents: number | null): string {
+  return cents === null ? '' : (cents / 100).toFixed(2)
+}
+
 export function SettingsForm({ settings }: { settings: Settings }) {
   const [workDays, setWorkDays] = useState<number[]>(settings.work_days)
   const [message, setMessage] = useState<string | null>(null)
@@ -23,6 +27,18 @@ export function SettingsForm({ settings }: { settings: Settings }) {
             setMessage('Meta diária inválida')
             return
           }
+          const bancoRaw = String(formData.get('banco_goal') ?? '')
+          const bancoMinutes = bancoRaw ? parseHM(bancoRaw) : null
+          if (bancoRaw && bancoMinutes === null) {
+            setMessage('Meta de banco inválida')
+            return
+          }
+          const salaryRaw = String(formData.get('salary') ?? '').replace(',', '.').trim()
+          const salaryCents = salaryRaw ? Math.round(Number(salaryRaw) * 100) : null
+          if (salaryRaw && (salaryCents === null || Number.isNaN(salaryCents) || salaryCents < 0)) {
+            setMessage('Salário inválido')
+            return
+          }
           const limit = String(formData.get('limit') ?? '')
           const result = await updateSettings({
             daily_goal_minutes: goalMinutes,
@@ -30,6 +46,10 @@ export function SettingsForm({ settings }: { settings: Settings }) {
             entry_limit_time: limit || null,
             warn_before_minutes: Number(formData.get('warn') ?? 30),
             default_balance_target: formData.get('target') === 'hora_extra' ? 'hora_extra' : 'banco',
+            banco_goal_minutes: bancoMinutes,
+            banco_goal_type: formData.get('banco_type') === 'mensal' ? 'mensal' : 'acumulado',
+            monthly_salary_cents: salaryCents,
+            overtime_percent: Number(formData.get('overtime') ?? 50),
           })
           setMessage(result.ok ? 'Configurações salvas' : (result.error ?? 'erro'))
         })
@@ -62,6 +82,51 @@ export function SettingsForm({ settings }: { settings: Settings }) {
               {label}
             </button>
           ))}
+        </div>
+      </div>
+
+      <div className="rounded-xl bg-surface px-4 py-3">
+        <p className="mb-2 font-semibold">Meta de banco de horas</p>
+        <div className="flex items-center justify-between">
+          <span className="text-sm text-muted">Alvo (deixe vazio p/ sem meta)</span>
+          <input
+            name="banco_goal"
+            type="time"
+            defaultValue={settings.banco_goal_minutes !== null ? fmtHM(settings.banco_goal_minutes) : ''}
+            className="rounded bg-surface-2 px-2 py-1"
+          />
+        </div>
+        <div className="mt-2 flex items-center justify-between">
+          <span className="text-sm text-muted">Tipo</span>
+          <select name="banco_type" defaultValue={settings.banco_goal_type} className="rounded bg-surface-2 px-2 py-1">
+            <option value="acumulado">Acumulado</option>
+            <option value="mensal">Mensal (reseta todo mês)</option>
+          </select>
+        </div>
+      </div>
+
+      <div className="rounded-xl bg-surface px-4 py-3">
+        <p className="mb-2 font-semibold">Hora extra em R$</p>
+        <div className="flex items-center justify-between">
+          <span className="text-sm text-muted">Salário mensal (R$)</span>
+          <input
+            name="salary"
+            inputMode="decimal"
+            placeholder="0,00"
+            defaultValue={centsToReais(settings.monthly_salary_cents)}
+            className="w-28 rounded bg-surface-2 px-2 py-1 text-right"
+          />
+        </div>
+        <div className="mt-2 flex items-center justify-between">
+          <span className="text-sm text-muted">Adicional (%)</span>
+          <input
+            name="overtime"
+            type="number"
+            min={0}
+            max={300}
+            defaultValue={settings.overtime_percent}
+            className="w-20 rounded bg-surface-2 px-2 py-1 text-right"
+          />
         </div>
       </div>
 

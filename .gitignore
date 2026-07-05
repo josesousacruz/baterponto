@@ -8,3 +8,5 @@ next-env.d.ts
 logs/
 tmp/
 .claude/
+.superpowers/
+supabase/.temp/

@@ -16,16 +16,20 @@ export function BottomNav() {
       <div className="flex">
         {tabs.map((tab) => {
           const active = pathname.startsWith(tab.href)
+          const onClick = (event: React.MouseEvent) => {
+            if (tab.href === '/hoje' && pathname === '/hoje') {
+              event.preventDefault()
+              window.dispatchEvent(new Event('baterponto:go-today'))
+            }
+          }
           return (
             <Link
               key={tab.href}
               href={tab.href}
+              onClick={onClick}
               className="flex flex-1 flex-col items-center gap-1 py-3 text-sm"
             >
-              <span
-                className={`rounded-full px-5 py-1 ${active ? 'bg-accent' : ''}`}
-                aria-hidden
-              >
+              <span className={`rounded-full px-5 py-1 ${active ? 'bg-accent' : ''}`} aria-hidden>
                 {tab.icon}
               </span>
               <span className={active ? 'font-semibold' : 'text-muted'}>{tab.label}</span>

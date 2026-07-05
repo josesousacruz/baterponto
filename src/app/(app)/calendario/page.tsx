@@ -2,6 +2,7 @@ import Link from 'next/link'
 import { MetricsHeader } from '@/components/metrics-header'
 import { monthGrid, monthLabel, shiftMonth, weekDates } from '@/lib/calculo/calendar'
 import { fmtHM, fmtSigned } from '@/lib/calculo/format'
+import { bancoProgress, bancoHoje } from '@/lib/calculo/goal'
 import { bancoTotal, monthTotals } from '@/lib/calculo/month'
 import { APP_TZ, addDays, monthOf, todayLocal, weekdayOf } from '@/lib/calculo/tz'
 import { loadAllDays, loadSettings, toDayTotals } from '@/lib/data'
@@ -25,6 +26,13 @@ export default async function CalendarioPage({
   const monthSum = monthTotals(totals, month)
   const banco = bancoTotal(totals)
   const grid = monthGrid(month)
+
+  const progress = bancoProgress({
+    days: totals,
+    goalMinutes: settings.banco_goal_minutes,
+    goalType: settings.banco_goal_type,
+    month,
+  })
 
   const weekDays = semana ? weekDates(ref) : []
   const validWeek = totals.filter((day) => weekDays.includes(day.date) && !day.inconsistent)
@@ -51,6 +59,17 @@ export default async function CalendarioPage({
         saldoMinutes={semana ? weekSum.saldoMinutes : monthSum.saldoMinutes}
         bancoMinutes={banco}
       />
+      {progress.target !== null && (
+        <div className="grad-card mx-4 mt-3 rounded-xl px-4 py-2">
+          <div className="flex items-center justify-between text-sm font-semibold">
+            <span>Meta banco {fmtHM(progress.current)} / {fmtHM(progress.target)}</span>
+            <span>{Math.round(progress.pct * 100)}%</span>
+          </div>
+          <div className="mt-1 h-2 overflow-hidden rounded-full bg-surface-2">
+            <div className="glow-gold h-full bg-gold" style={{ width: `${Math.round(progress.pct * 100)}%` }} />
+          </div>
+        </div>
+      )}
       <div className="p-4">
         <div className="mb-3 flex items-center justify-between">
           <Link href={`/detalhado?mes=${month}`} className="text-sm text-gold underline">
@@ -127,7 +146,6 @@ export default async function CalendarioPage({
                 {week.map((date, cellIndex) => {
                   if (!date) return <td key={cellIndex} className="border border-surface-2" />
                   const day = days.get(date)
-                  const saldo = day && day.summary.hasRecord ? day.summary.saldoMinutes : null
                   const dayNumber = Number(date.slice(8))
                   const isWorkDay = settings.work_days.includes(cellIndex) // coluna 0=dom ... 6=sáb
                   return (
@@ -142,10 +160,15 @@ export default async function CalendarioPage({
                           <span className="text-xs text-muted">/{Number(date.slice(5, 7))}</span>
                         </span>
                         {day?.summary.inconsistent && <p className="text-xs text-negative">!</p>}
-                        {saldo !== null && !day?.summary.inconsistent && (
-                          <p className={`mt-1 text-sm ${saldo < 0 ? 'text-negative' : 'text-positive'}`}>
-                            {fmtSigned(saldo)}
-                          </p>
+                        {day && day.summary.hasRecord && !day.summary.inconsistent && (
+                          (() => {
+                            const contrib = bancoHoje(day.summary)
+                            return (
+                              <p className={`mt-1 text-sm ${contrib < 0 ? 'text-negative' : 'text-positive'}`}>
+                                {fmtSigned(contrib)}
+                              </p>
+                            )
+                          })()
                         )}
                       </Link>
                     </td>

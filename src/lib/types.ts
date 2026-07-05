@@ -8,6 +8,10 @@ export interface Settings {
   entry_limit_time: string | null // 'HH:MM:SS'
   warn_before_minutes: number
   default_balance_target: BalanceTarget
+  banco_goal_minutes: number | null
+  banco_goal_type: 'acumulado' | 'mensal'
+  monthly_salary_cents: number | null
+  overtime_percent: number
 }
 
 export interface PunchRow {

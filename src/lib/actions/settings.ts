@@ -14,6 +14,10 @@ const schema = z.object({
     .nullable(),
   warn_before_minutes: z.number().int().min(0).max(720),
   default_balance_target: z.enum(['banco', 'hora_extra']),
+  banco_goal_minutes: z.number().int().min(0).max(100000).nullable(),
+  banco_goal_type: z.enum(['acumulado', 'mensal']),
+  monthly_salary_cents: z.number().int().min(0).nullable(),
+  overtime_percent: z.number().int().min(0).max(300),
 })
 
 export async function updateSettings(input: z.infer<typeof schema>): Promise<ActionResult> {

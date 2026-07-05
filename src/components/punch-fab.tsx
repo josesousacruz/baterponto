@@ -1,22 +1,86 @@
 'use client'
 
-import { useState, useTransition } from 'react'
+import { useEffect, useState, useTransition } from 'react'
+import { Plus } from 'lucide-react'
 import { addPunch, punchNow } from '@/lib/actions/punches'
+import { fmtHM, parseHM } from '@/lib/calculo/format'
+import { nextRole, roleLabel } from '@/lib/calculo/roles'
+import { APP_TZ, nowMinutesLocal } from '@/lib/calculo/tz'
+import type { PunchView } from '@/lib/data'
 
-export function PunchFab({ date, isToday }: { date: string; isToday: boolean }) {
+export function PunchFab({
+  date,
+  isToday,
+  punchCount,
+  onOptimistic,
+  onToast,
+}: {
+  date: string
+  isToday: boolean
+  punchCount: number
+  onOptimistic: (punch: PunchView) => void
+  onToast: (message: string, variant?: 'success' | 'error') => void
+}) {
   const [open, setOpen] = useState(false)
+  const [touched, setTouched] = useState(false)
+  const [time, setTime] = useState('') // HH:MM digitado pelo usuário
+  const [nowClock, setNowClock] = useState('')
   const [error, setError] = useState<string | null>(null)
   const [pending, startTransition] = useTransition()
+
+  const upcoming = nextRole(punchCount)
+  const direction = punchCount % 2 === 0 ? 'entrada' : 'saida'
+
+  // Relógio ao vivo: enquanto aberto em "hoje" e o usuário não editou, o campo segue o horário atual.
+  useEffect(() => {
+    if (!open || !isToday) return
+    const tick = () => setNowClock(fmtHM(nowMinutesLocal(APP_TZ)))
+    tick()
+    const timer = setInterval(tick, 1000)
+    return () => clearInterval(timer)
+  }, [open, isToday])
+
+  const shownTime = touched ? time : isToday ? nowClock : time
+
+  function openSheet() {
+    setTouched(false)
+    setTime('')
+    setError(null)
+    setNowClock(isToday ? fmtHM(nowMinutesLocal(APP_TZ)) : '')
+    setOpen(true)
+  }
+
+  function confirmar() {
+    // Recalcula o "agora" no instante do confirmar para não registrar um horário defasado.
+    const value = touched ? time : isToday ? fmtHM(nowMinutesLocal(APP_TZ)) : time
+    const minutes = parseHM(value)
+    if (minutes === null) {
+      setError('Informe um horário válido')
+      return
+    }
+    const useNow = isToday && !touched
+    startTransition(async () => {
+      onOptimistic({ id: `tmp-${minutes}`, minutes, direction, note: null, manual: !useNow })
+      const result = useNow ? await punchNow(date) : await addPunch({ date, time: value, direction })
+      if (result.ok) {
+        onToast(`${roleLabel(upcoming)} — ponto registrado às ${value}`)
+        setOpen(false)
+      } else {
+        onToast(result.error ?? 'Erro ao registrar', 'error')
+        setError(result.error ?? 'erro')
+      }
+    })
+  }
 
   return (
     <>
       <div className="pointer-events-none fixed bottom-20 left-1/2 z-20 w-full max-w-[430px] -translate-x-1/2">
         <button
-          onClick={() => setOpen(true)}
-          aria-label="Adicionar batida"
-          className="pointer-events-auto absolute bottom-4 right-4 h-16 w-16 rounded-2xl bg-gold text-4xl font-bold text-black shadow-lg"
+          onClick={openSheet}
+          aria-label="Bater ponto"
+          className="glow-gold pointer-events-auto absolute bottom-4 right-4 flex h-16 w-16 items-center justify-center rounded-2xl bg-gold text-black shadow-lg"
         >
-          +
+          <Plus className="h-8 w-8" strokeWidth={3} />
         </button>
       </div>
       {open && (
@@ -25,52 +89,42 @@ export function PunchFab({ date, isToday }: { date: string; isToday: boolean }) 
             className="w-full max-w-[430px] rounded-t-3xl bg-surface-2 p-6 pb-10"
             onClick={(event) => event.stopPropagation()}
           >
-            <h2 className="mb-4 text-center text-lg font-bold">Adicionar batida</h2>
+            <h2 className="mb-1 text-center text-lg font-bold">Registrar {roleLabel(upcoming).toLowerCase()}</h2>
+            <p className="mb-4 text-center text-sm text-muted">
+              {isToday ? 'Horário atual — ajuste se precisar' : 'Informe o horário da batida'}
+            </p>
             {error && <p className="mb-3 rounded-lg bg-negative/20 px-3 py-2 text-sm text-negative">{error}</p>}
-            {isToday && (
-              <button
-                disabled={pending}
-                onClick={() =>
-                  startTransition(async () => {
-                    const result = await punchNow(date)
-                    setError(result.ok ? null : (result.error ?? 'erro'))
-                    if (result.ok) setOpen(false)
-                  })
-                }
-                className="mb-4 w-full rounded-xl bg-gold py-3 font-bold text-black"
-              >
-                Bater agora
-              </button>
-            )}
-            <form
-              className="flex flex-col gap-3"
-              action={(formData) => {
-                startTransition(async () => {
-                  const result = await addPunch({
-                    date,
-                    time: String(formData.get('time')),
-                    direction: formData.get('direction') === 'saida' ? 'saida' : 'entrada',
-                    note: String(formData.get('note') ?? '') || undefined,
-                  })
-                  setError(result.ok ? null : (result.error ?? 'erro'))
-                  if (result.ok) setOpen(false)
-                })
-              }}
+
+            <div className="mb-4 flex flex-col items-center gap-2">
+              <input
+                type="time"
+                value={shownTime}
+                onChange={(event) => {
+                  setTouched(true)
+                  setTime(event.target.value)
+                }}
+                required
+                className="rounded-xl bg-surface px-6 py-4 text-center text-4xl font-bold tabular-nums tracking-wider"
+              />
+              {isToday && !touched && (
+                <span className="animate-pulse text-xs text-muted">● ao vivo</span>
+              )}
+            </div>
+
+            <button
+              disabled={pending}
+              onClick={confirmar}
+              className="w-full rounded-xl bg-gold py-3 text-lg font-bold text-black"
             >
-              <input name="time" type="time" required className="rounded-xl bg-surface px-4 py-3" />
-              <div className="flex gap-3">
-                <label className="flex flex-1 items-center justify-center gap-2 rounded-xl bg-surface py-3">
-                  <input type="radio" name="direction" value="entrada" defaultChecked /> Entrada
-                </label>
-                <label className="flex flex-1 items-center justify-center gap-2 rounded-xl bg-surface py-3">
-                  <input type="radio" name="direction" value="saida" /> Saída
-                </label>
-              </div>
-              <input name="note" placeholder="Descrição (opcional)" className="rounded-xl bg-surface px-4 py-3" />
-              <button disabled={pending} className="rounded-xl bg-surface py-3 font-semibold">
-                Adicionar manualmente
-              </button>
-            </form>
+              Confirmar
+            </button>
+            <button
+              type="button"
+              onClick={() => setOpen(false)}
+              className="mt-2 w-full py-2 text-sm text-muted"
+            >
+              Cancelar
+            </button>
           </div>
         </div>
       )}
