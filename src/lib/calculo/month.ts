@@ -4,6 +4,7 @@ export interface DayTotals {
   workedMinutes: number
   balanceTarget: 'banco' | 'hora_extra'
   inconsistent: boolean
+  overtimeMinutes: number // trabalhado após a saída prevista
 }
 
 const valid = (days: DayTotals[]) => days.filter((day) => !day.inconsistent)
@@ -21,7 +22,7 @@ export function bancoTotal(days: DayTotals[]): number {
   return valid(days).reduce((sum, day) => sum + day.saldoMinutes, 0)
 }
 
-/** Hora extra a receber: parte positiva do saldo de cada dia consistente (déficits não descontam da hora extra). */
+/** Hora extra a receber: soma do tempo trabalhado após a saída prevista, por dia consistente. */
 export function horaExtraTotal(days: DayTotals[]): number {
-  return valid(days).reduce((sum, day) => sum + Math.max(0, day.saldoMinutes), 0)
+  return valid(days).reduce((sum, day) => sum + Math.max(0, day.overtimeMinutes), 0)
 }

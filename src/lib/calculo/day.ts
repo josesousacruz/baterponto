@@ -1,4 +1,5 @@
 import { pairPunches } from './pairs'
+import { overtimeAfterEnd } from './schedule'
 import type { CalcPunch } from './types'
 
 export interface DayInput {
@@ -7,6 +8,7 @@ export interface DayInput {
   goalMinutes: number
   isToday: boolean
   nowMinutes?: number
+  scheduledEndMinutes?: number
 }
 
 export interface Interval {
@@ -29,6 +31,7 @@ export interface DaySummary {
   hasRecord: boolean
   remainingMinutes: number
   progress: number
+  overtimeMinutes: number // trabalhado após a saída prevista (hora extra p/ R$)
 }
 
 export function summarizeDay(input: DayInput): DaySummary {
@@ -64,5 +67,25 @@ export function summarizeDay(input: DayInput): DaySummary {
   const remainingMinutes = Math.max(0, input.goalMinutes - workedMinutes)
   const progress = input.goalMinutes === 0 ? 1 : Math.min(1, workedMinutes / input.goalMinutes)
 
-  return { workedMinutes, intervals, saldoMinutes, inProgress, inconsistent, hasRecord, remainingMinutes, progress }
+  const overtimeMinutes =
+    inconsistent || input.scheduledEndMinutes === undefined
+      ? 0
+      : overtimeAfterEnd({
+          punches: input.punches,
+          endMinutes: input.scheduledEndMinutes,
+          isToday: input.isToday,
+          nowMinutes: input.nowMinutes,
+        })
+
+  return {
+    workedMinutes,
+    intervals,
+    saldoMinutes,
+    inProgress,
+    inconsistent,
+    hasRecord,
+    remainingMinutes,
+    progress,
+    overtimeMinutes,
+  }
 }

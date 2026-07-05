@@ -13,6 +13,7 @@ const d = (
   workedMinutes: Math.max(0, saldoMinutes + 480),
   balanceTarget: target,
   inconsistent: false,
+  overtimeMinutes: 0,
   ...extra,
 })
 
@@ -24,7 +25,7 @@ describe('totais', () => {
     d('2026-07-01', 31),
     d('2026-07-02', 45),
     d('2026-07-05', -20),
-    d('2026-07-03', 60, 'banco', { inconsistent: true }),
+    d('2026-07-03', 60, 'banco', { inconsistent: true, overtimeMinutes: 90 }),
   ]
 
   it('monthTotals soma trabalhado e saldo apenas do mês', () => {
@@ -38,8 +39,12 @@ describe('totais', () => {
     expect(bancoTotal(days)).toBe(17 + 26 + 32 + 31 + 45 - 20)
   })
 
-  it('hora extra = soma da parte positiva de todos os dias consistentes', () => {
-    // negativo e inconsistente não contam
-    expect(horaExtraTotal(days)).toBe(17 + 26 + 32 + 31 + 45)
+  it('hora extra = soma do tempo após a saída prevista dos dias consistentes', () => {
+    const comExtra = [
+      d('2026-07-06', 0, 'banco', { overtimeMinutes: 30 }),
+      d('2026-07-07', 0, 'banco', { overtimeMinutes: 45 }),
+      d('2026-07-08', 0, 'banco', { inconsistent: true, overtimeMinutes: 100 }), // inconsistente não conta
+    ]
+    expect(horaExtraTotal(comExtra)).toBe(75) // 30 + 45
   })
 })

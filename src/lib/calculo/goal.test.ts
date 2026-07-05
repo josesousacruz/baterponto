@@ -12,6 +12,7 @@ const d = (
   workedMinutes: Math.max(0, saldoMinutes + 480),
   balanceTarget: target,
   inconsistent: false,
+  overtimeMinutes: 0,
 })
 
 describe('bancoProgress', () => {

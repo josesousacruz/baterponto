@@ -4,6 +4,7 @@ import { useState, useTransition } from 'react'
 import { useToast } from '@/components/toast'
 import { updateSettings } from '@/lib/actions/settings'
 import { fmtHM, parseHM } from '@/lib/calculo/format'
+import { dailyGoalFromSchedule } from '@/lib/calculo/schedule'
 import type { Settings } from '@/lib/types'
 
 const WEEKDAYS = ['dom', 'seg', 'ter', 'qua', 'qui', 'sex', 'sáb']
@@ -14,19 +15,24 @@ function centsToReais(cents: number | null): string {
 
 export function SettingsForm({ settings }: { settings: Settings }) {
   const [workDays, setWorkDays] = useState<number[]>(settings.work_days)
+  const [start, setStart] = useState(settings.scheduled_start.slice(0, 5))
+  const [end, setEnd] = useState(settings.scheduled_end.slice(0, 5))
+  const [lunch, setLunch] = useState<number>(settings.lunch_minutes)
   const [pending, startTransition] = useTransition()
   const showToast = useToast()
+
+  const startMin = parseHM(start)
+  const endMin = parseHM(end)
+  const metaPreview =
+    startMin !== null && endMin !== null && endMin > startMin
+      ? dailyGoalFromSchedule(startMin, endMin, lunch)
+      : null
 
   return (
     <form
       className="flex flex-col gap-4"
       action={(formData) => {
         startTransition(async () => {
-          const goalMinutes = parseHM(String(formData.get('goal') ?? ''))
-          if (goalMinutes === null) {
-            showToast('Meta diária inválida', 'error')
-            return
-          }
           const bancoRaw = String(formData.get('banco_goal') ?? '')
           const bancoMinutes = bancoRaw ? parseHM(bancoRaw) : null
           if (bancoRaw && bancoMinutes === null) {
@@ -39,26 +45,63 @@ export function SettingsForm({ settings }: { settings: Settings }) {
             showToast('Salário inválido', 'error')
             return
           }
-          const limit = String(formData.get('limit') ?? '')
           const result = await updateSettings({
-            daily_goal_minutes: goalMinutes,
+            scheduled_start: start,
+            scheduled_end: end,
+            lunch_minutes: lunch,
             work_days: workDays,
-            entry_limit_time: limit || null,
             warn_before_minutes: Number(formData.get('warn') ?? 30),
-            default_balance_target: formData.get('target') === 'hora_extra' ? 'hora_extra' : 'banco',
             banco_goal_minutes: bancoMinutes,
             banco_goal_type: formData.get('banco_type') === 'mensal' ? 'mensal' : 'acumulado',
             monthly_salary_cents: salaryCents,
             overtime_percent: Number(formData.get('overtime') ?? 50),
           })
-          showToast(result.ok ? 'Configurações salvas ✓' : (result.error ?? 'Erro ao salvar'), result.ok ? 'success' : 'error')
+          showToast(
+            result.ok ? 'Configurações salvas ✓' : (result.error ?? 'Erro ao salvar'),
+            result.ok ? 'success' : 'error'
+          )
         })
       }}
     >
-      <label className="flex items-center justify-between rounded-xl bg-surface px-4 py-3">
-        <span>Meta diária</span>
-        <input name="goal" type="time" required defaultValue={fmtHM(settings.daily_goal_minutes)} className="rounded bg-surface-2 px-2 py-1" />
-      </label>
+      <div className="rounded-xl bg-surface px-4 py-3">
+        <p className="mb-2 font-semibold">Jornada prevista</p>
+        <div className="flex items-center justify-between">
+          <span className="text-sm text-muted">Entrada</span>
+          <input
+            type="time"
+            value={start}
+            onChange={(e) => setStart(e.target.value)}
+            required
+            className="rounded bg-surface-2 px-2 py-1"
+          />
+        </div>
+        <div className="mt-2 flex items-center justify-between">
+          <span className="text-sm text-muted">Saída</span>
+          <input
+            type="time"
+            value={end}
+            onChange={(e) => setEnd(e.target.value)}
+            required
+            className="rounded bg-surface-2 px-2 py-1"
+          />
+        </div>
+        <div className="mt-2 flex items-center justify-between">
+          <span className="text-sm text-muted">Almoço (min)</span>
+          <input
+            type="number"
+            min={0}
+            max={480}
+            value={lunch}
+            onChange={(e) => setLunch(Number(e.target.value))}
+            className="w-20 rounded bg-surface-2 px-2 py-1 text-right"
+          />
+        </div>
+        <p className="mt-2 text-center text-xs text-muted">
+          Meta do dia:{' '}
+          <span className="font-semibold text-gold">{metaPreview !== null ? fmtHM(metaPreview) : '—'}</span>
+          {'  ·  '}entrada após {start || '--:--'} conta atraso, saída após {end || '--:--'} conta hora extra
+        </p>
+      </div>
 
       <div className="rounded-xl bg-surface px-4 py-3">
         <p className="mb-2">Dias de trabalho</p>
@@ -129,17 +172,7 @@ export function SettingsForm({ settings }: { settings: Settings }) {
       </div>
 
       <label className="flex items-center justify-between rounded-xl bg-surface px-4 py-3">
-        <span>Limite de entrada</span>
-        <input
-          name="limit"
-          type="time"
-          defaultValue={settings.entry_limit_time?.slice(0, 5) ?? ''}
-          className="rounded bg-surface-2 px-2 py-1"
-        />
-      </label>
-
-      <label className="flex items-center justify-between rounded-xl bg-surface px-4 py-3">
-        <span>Avisar (min antes)</span>
+        <span>Avisar atraso (min antes)</span>
         <input
           name="warn"
           type="number"
@@ -148,14 +181,6 @@ export function SettingsForm({ settings }: { settings: Settings }) {
           defaultValue={settings.warn_before_minutes}
           className="w-20 rounded bg-surface-2 px-2 py-1 text-right"
         />
-      </label>
-
-      <label className="flex items-center justify-between rounded-xl bg-surface px-4 py-3">
-        <span>Destino padrão do saldo</span>
-        <select name="target" defaultValue={settings.default_balance_target} className="rounded bg-surface-2 px-2 py-1">
-          <option value="banco">Banco de horas</option>
-          <option value="hora_extra">Hora extra</option>
-        </select>
       </label>
 
       <button disabled={pending} className="rounded-xl bg-gold py-3 font-bold text-black">

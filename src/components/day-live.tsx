@@ -57,7 +57,7 @@ export function DayLive({
       )}
       {summary.inconsistent && (
         <p className="rounded-xl bg-negative/20 px-4 py-3 text-sm font-semibold text-negative">
-          Dia inconsistente: corrija as batidas para entrar no banco de horas
+          Batidas incompletas neste dia — falta registrar a saída para contar no banco.
         </p>
       )}
       <div className="grad-card rounded-xl px-4 py-3">

@@ -1,4 +1,5 @@
 import { summarizeDay, type DaySummary } from '@/lib/calculo/day'
+import { parseHM } from '@/lib/calculo/format'
 import type { DayTotals } from '@/lib/calculo/month'
 import { APP_TZ, localParts, nowMinutesLocal, todayLocal, weekdayOf } from '@/lib/calculo/tz'
 import { createClient } from '@/lib/supabase/server'
@@ -87,12 +88,14 @@ export function buildDay(
   nowMin: number
 ): DayComputed {
   const isWorkDay = settings.work_days.includes(weekdayOf(date))
+  const scheduledEndMinutes = parseHM(settings.scheduled_end.slice(0, 5)) ?? undefined
   const summary = summarizeDay({
     punches,
     isWorkDay,
     goalMinutes: settings.daily_goal_minutes,
     isToday: date === today,
     nowMinutes: nowMin,
+    scheduledEndMinutes,
   })
   return {
     date,
@@ -112,5 +115,6 @@ export function toDayTotals(days: Map<string, DayComputed>): DayTotals[] {
     workedMinutes: day.summary.workedMinutes,
     balanceTarget: day.balanceTarget,
     inconsistent: day.summary.inconsistent,
+    overtimeMinutes: day.summary.overtimeMinutes,
   }))
 }

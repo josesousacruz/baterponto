@@ -78,10 +78,10 @@ export function HojeClient({
     month: monthOf(currentDate),
   })
   const bancoHojeMinutes = bancoHoje(day.summary)
-  // Todo saldo positivo é hora extra a receber (sem escolha por dia): banco e hora extra andam juntos.
+  // Hora extra do dia = tempo trabalhado após a saída prevista (relógio).
   const overtimeToday =
-    !day.summary.inconsistent && day.summary.saldoMinutes > 0 && settings.monthly_salary_cents
-      ? overtimeValueCents(day.summary.saldoMinutes, settings.monthly_salary_cents, settings.overtime_percent)
+    !day.summary.inconsistent && day.summary.overtimeMinutes > 0 && settings.monthly_salary_cents
+      ? overtimeValueCents(day.summary.overtimeMinutes, settings.monthly_salary_cents, settings.overtime_percent)
       : null
 
   return (
@@ -128,7 +128,7 @@ export function HojeClient({
         <PunchList date={currentDate} punches={optimisticPunches} />
         {overtimeToday !== null && (
           <p className="grad-card rounded-xl px-4 py-3 text-center text-sm font-semibold">
-            Hora extra do dia: <span className="text-positive">{fmtHM(day.summary.saldoMinutes)}</span> ·{' '}
+            Hora extra do dia: <span className="text-positive">{fmtHM(day.summary.overtimeMinutes)}</span> ·{' '}
             <span className="text-gold">{fmtBRL(overtimeToday)}</span>
           </p>
         )}

@@ -12,6 +12,9 @@ export interface Settings {
   banco_goal_type: 'acumulado' | 'mensal'
   monthly_salary_cents: number | null
   overtime_percent: number
+  scheduled_start: string // 'HH:MM:SS' entrada prevista
+  scheduled_end: string // 'HH:MM:SS' saída prevista
+  lunch_minutes: number // duração do almoço em minutos
 }
 
 export interface PunchRow {
