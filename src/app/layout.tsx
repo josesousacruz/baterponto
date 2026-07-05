@@ -19,6 +19,8 @@ export const metadata: Metadata = {
     title: 'BaterPonto',
     statusBarStyle: 'black-translucent',
   },
+  // meta legada para iOS < 16.4 abrir em tela cheia (o Next 15 só emite a moderna)
+  other: { 'apple-mobile-web-app-capable': 'yes' },
 }
 
 export const viewport: Viewport = {
