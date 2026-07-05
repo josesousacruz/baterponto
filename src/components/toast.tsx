@@ -22,7 +22,9 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
   const show = useCallback((message: string, variant: ToastVariant = 'success') => {
     const id = nextId.current++
     setToasts((current) => [...current, { id, message, variant }])
-    setTimeout(() => setToasts((current) => current.filter((toast) => toast.id !== id)), 3000)
+    // Duração proporcional ao tamanho (tempo de leitura), entre 4s e 8s.
+    const duracao = Math.min(8000, Math.max(4000, 2000 + message.length * 55))
+    setTimeout(() => setToasts((current) => current.filter((toast) => toast.id !== id)), duracao)
   }, [])
 
   return (
