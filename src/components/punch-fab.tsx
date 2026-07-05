@@ -1,12 +1,31 @@
 'use client'
 
 import { useEffect, useState, useTransition } from 'react'
+import confetti from 'canvas-confetti'
 import { Plus } from 'lucide-react'
 import { addPunch, punchNow } from '@/lib/actions/punches'
 import { fmtHM, parseHM } from '@/lib/calculo/format'
 import { nextRole, roleLabel } from '@/lib/calculo/roles'
 import { APP_TZ, nowMinutesLocal } from '@/lib/calculo/tz'
 import type { PunchView } from '@/lib/data'
+
+const CONFETTI_COLORS = ['#f5b70f', '#4ade80', '#9a7118', '#a795c9', '#ffffff']
+
+function celebrar() {
+  const disparo = (particleRatio: number, opts: confetti.Options) =>
+    confetti({
+      origin: { y: 0.7 },
+      colors: CONFETTI_COLORS,
+      disableForReducedMotion: true,
+      particleCount: Math.floor(160 * particleRatio),
+      ...opts,
+    })
+  disparo(0.25, { spread: 26, startVelocity: 55 })
+  disparo(0.2, { spread: 60 })
+  disparo(0.35, { spread: 100, decay: 0.91, scalar: 0.9 })
+  disparo(0.1, { spread: 120, startVelocity: 25, decay: 0.92, scalar: 1.2 })
+  disparo(0.1, { spread: 120, startVelocity: 45 })
+}
 
 export function PunchFab({
   date,
@@ -64,6 +83,7 @@ export function PunchFab({
       const result = useNow ? await punchNow(date) : await addPunch({ date, time: value, direction })
       if (result.ok) {
         onToast(`${roleLabel(upcoming)} — ponto registrado às ${value}`)
+        celebrar()
         setOpen(false)
       } else {
         onToast(result.error ?? 'Erro ao registrar', 'error')
